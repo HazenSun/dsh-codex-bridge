@@ -644,15 +644,7 @@ export class TaskEngine {
         this.#delegationWarnings(current.task, profile, runtimeResult).length === 0
           ? TaskStatus.completed
           : TaskStatus.partial;
-      current = await this.#transition(current, terminal, { finished: true });
-      if (current.result !== undefined) {
-        current = {
-          ...current,
-          result: { ...current.result, status: terminal, completed_at: now() },
-        };
-        await this.#save(current);
-      }
-      this.#notify(current.task.task_id);
+      await this.#transition(current, terminal);
     } catch (error) {
       current = (await this.#store.get(record.task.task_id)) ?? current;
       if (isTerminalTaskStatus(current.task.status)) {
@@ -832,24 +824,15 @@ export class TaskEngine {
     error: BridgeError,
   ): Promise<StoredTask> {
     const artifacts = record.result?.artifacts ?? (await this.#safeManifest(record.task.task_id));
-    const completedAt = now();
     const result =
       record.result === undefined
         ? this.#makeErrorResult(record.task, error, artifacts)
-        : { ...record.result, status, completed_at: completedAt, error };
+        : { ...record.result, error };
     const task: Task = { ...record.task, error };
     const candidate: StoredTask = { ...record, task, result };
-    const transitioned = await this.#transition(candidate, status, {
-      finished: true,
+    return this.#transition(candidate, status, {
       force: !canTransitionTaskStatus(record.task.status, status),
     });
-    const final: StoredTask = {
-      ...transitioned,
-      result: { ...result, status, completed_at: completedAt, error },
-    };
-    await this.#save(final);
-    this.#notify(final.task.task_id);
-    return final;
   }
 
   async #safeManifest(taskId: string): Promise<ArtifactManifest> {
@@ -1087,7 +1070,6 @@ export class TaskEngine {
     status: TaskStatus,
     options: {
       started?: boolean;
-      finished?: boolean;
       clearFinished?: boolean;
       force?: boolean;
     } = {},
@@ -1097,8 +1079,13 @@ export class TaskEngine {
     const task: Task = { ...record.task, status, updated_at: timestamp };
     if (options.clearFinished) delete task.finished_at;
     if (options.started) task.started_at = timestamp;
-    if (options.finished) task.finished_at = timestamp;
     const updated = { ...record, task };
+    if (isTerminalTaskStatus(status)) {
+      task.finished_at = timestamp;
+      if (record.result !== undefined) {
+        updated.result = { ...record.result, status, completed_at: timestamp };
+      }
+    }
     await this.#save(updated);
     this.#notify(task.task_id);
     return updated;
