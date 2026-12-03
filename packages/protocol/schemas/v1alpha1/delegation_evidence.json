@@ -4,48 +4,58 @@
     "delegation_evidence": {
       "type": "object",
       "properties": {
-        "children_requested": { "type": "integer", "minimum": 0, "maximum": 128 },
-        "children_completed": { "type": "integer", "minimum": 0, "maximum": 128 },
-        "children_failed": { "type": "integer", "minimum": 0, "maximum": 128, "default": 0 },
-        "child_task_ids": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 128,
-            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
-          },
-          "maxItems": 128,
-          "default": []
-        },
-        "roles": {
-          "type": "array",
-          "items": { "$ref": "#/definitions/delegation_evidence/properties/child_task_ids/items" },
-          "maxItems": 32,
-          "default": []
-        },
-        "observed": {
-          "type": "object",
-          "properties": {
-            "subagent_calls": { "type": "integer", "minimum": 0, "maximum": 128 },
-            "tool_names": {
-              "type": "array",
-              "items": { "type": "string", "minLength": 1, "maxLength": 4096 },
-              "maxItems": 256
-            }
-          },
-          "required": ["subagent_calls", "tool_names"],
-          "additionalProperties": false
-        },
-        "source": { "type": "string", "enum": ["codex", "bridge", "dsh"] },
-        "summary": {
-          "$ref": "#/definitions/delegation_evidence/properties/observed/properties/tool_names/items"
-        },
-        "recorded_at": { "type": "string", "format": "date-time" }
+        "children_requested": { "$ref": "#/definitions/__schema0" },
+        "children_completed": { "$ref": "#/definitions/__schema2" },
+        "children_failed": { "$ref": "#/definitions/__schema3" },
+        "child_task_ids": { "$ref": "#/definitions/__schema4" },
+        "roles": { "$ref": "#/definitions/__schema6" },
+        "observed": { "$ref": "#/definitions/__schema7" },
+        "source": { "$ref": "#/definitions/__schema9" },
+        "summary": { "$ref": "#/definitions/__schema10" },
+        "recorded_at": { "$ref": "#/definitions/__schema11" }
       },
       "required": ["children_requested", "children_completed", "source", "recorded_at"],
       "additionalProperties": false
-    }
+    },
+    "__schema0": { "maximum": 128, "allOf": [{ "$ref": "#/definitions/__schema1" }] },
+    "__schema1": { "type": "integer", "minimum": 0 },
+    "__schema2": { "maximum": 128, "allOf": [{ "$ref": "#/definitions/__schema1" }] },
+    "__schema3": { "default": 0, "maximum": 128, "allOf": [{ "$ref": "#/definitions/__schema1" }] },
+    "__schema4": {
+      "default": [],
+      "maxItems": 128,
+      "type": "array",
+      "items": { "$ref": "#/definitions/__schema5" }
+    },
+    "__schema5": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "__schema6": {
+      "default": [],
+      "maxItems": 32,
+      "type": "array",
+      "items": { "$ref": "#/definitions/__schema5" }
+    },
+    "__schema7": {
+      "type": "object",
+      "properties": {
+        "subagent_calls": { "maximum": 128, "allOf": [{ "$ref": "#/definitions/__schema1" }] },
+        "tool_names": {
+          "maxItems": 256,
+          "type": "array",
+          "items": { "$ref": "#/definitions/__schema8" }
+        }
+      },
+      "required": ["subagent_calls", "tool_names"],
+      "additionalProperties": false
+    },
+    "__schema8": { "type": "string", "minLength": 1, "maxLength": 4096 },
+    "__schema9": { "type": "string", "enum": ["codex", "bridge", "dsh"] },
+    "__schema10": { "allOf": [{ "$ref": "#/definitions/__schema8" }] },
+    "__schema11": { "type": "string", "format": "date-time" }
   },
   "$schema": "http://json-schema.org/draft-07/schema#"
 }

@@ -62,13 +62,26 @@ export const NonEmptyTextSchema = z.string().trim().min(1);
 export const ShortTextSchema = NonEmptyTextSchema.max(4_096);
 export const LongTextSchema = NonEmptyTextSchema.max(100_000);
 
-export const NonNegativeIntSchema = z.number().int().nonnegative();
-export const PositiveIntSchema = z.number().int().positive();
+// The v1alpha1 wire contract accepts integers beyond JavaScript's safe-integer range.
+const IntegerSchema = z
+  .number()
+  .refine(Number.isInteger, 'Expected an integer')
+  .meta({ type: 'integer' });
+export const NonNegativeIntSchema = IntegerSchema.nonnegative();
+export const PositiveIntSchema = IntegerSchema.positive();
 export const NonNegativeFiniteNumberSchema = z.number().finite().nonnegative();
 
 export const PercentageSchema = z.number().int().min(0).max(100);
 
-export const IsoTimestampSchema = z.string().datetime({ offset: true });
+// Older records can omit seconds or use an offset without a colon.
+const timeWithZone = /^T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})$/;
+export const IsoTimestampSchema = z
+  .string()
+  .refine(
+    (value) => z.regexes.date.test(value.slice(0, 10)) && timeWithZone.test(value.slice(10)),
+    'Invalid datetime',
+  )
+  .meta({ format: 'date-time' });
 export type IsoTimestamp = z.infer<typeof IsoTimestampSchema>;
 
 export const Sha256Schema = z
@@ -98,11 +111,11 @@ export type JsonObject = { [key: string]: JsonValue };
 
 /** Recursive JSON schema used for safe, serialisable error details/metadata. */
 export const JsonValueSchema: z.ZodType<JsonValue> = z.lazy(() =>
-  z.union([JsonPrimitiveSchema, z.array(JsonValueSchema), z.record(JsonValueSchema)]),
+  z.union([JsonPrimitiveSchema, z.array(JsonValueSchema), z.record(z.string(), JsonValueSchema)]),
 );
 
-export const JsonObjectSchema: z.ZodType<JsonObject> = z.record(JsonValueSchema);
+export const JsonObjectSchema: z.ZodType<JsonObject> = z.record(z.string(), JsonValueSchema);
 
 export const MetadataSchema = z
-  .record(JsonValueSchema)
+  .record(z.string(), JsonValueSchema)
   .refine((value) => Object.keys(value).length <= 64, 'metadata has too many keys');

@@ -50,11 +50,11 @@ if (canTransitionTaskStatus(TaskStatus.running, TaskStatus.collecting)) {
 }
 ```
 
-The package exposes schemas and inferred TypeScript types from `src/index.ts`.
+The package exposes native Zod 4 schemas and inferred TypeScript types from `src/index.ts`. TypeScript consumers that compose these schemas should use Zod 4.
 The protocol package does not create tasks, touch the filesystem, or call an
 LLM; those concerns belong to the task engine and runtime adapter packages.
 
-JSON Schema artifacts for contract tests and non-TypeScript hosts live under
+Draft-07 JSON Schema artifacts for contract tests and non-TypeScript hosts live under
 `schemas/v1alpha1/`. Regenerate them after a schema change with:
 
 ```bash

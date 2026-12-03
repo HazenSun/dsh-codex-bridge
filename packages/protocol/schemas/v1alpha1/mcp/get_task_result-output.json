@@ -4,22 +4,13 @@
     "get_task_resultOutput": {
       "type": "object",
       "properties": {
-        "protocol_version": { "type": "string", "const": "bridge.dsh.dev/v1alpha1" },
+        "protocol_version": { "$ref": "#/definitions/__schema0" },
         "result": {
           "type": "object",
           "properties": {
-            "protocol_version": {
-              "$ref": "#/definitions/get_task_resultOutput/properties/protocol_version"
-            },
-            "task_id": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128,
-              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
-            },
-            "run_id": {
-              "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/task_id"
-            },
+            "protocol_version": { "$ref": "#/definitions/__schema0" },
+            "task_id": { "$ref": "#/definitions/__schema1" },
+            "run_id": { "$ref": "#/definitions/__schema1" },
             "trace_id": {
               "type": "string",
               "minLength": 1,
@@ -32,179 +23,45 @@
             },
             "summary": { "type": "string", "minLength": 1, "maxLength": 100000 },
             "acceptance": {
+              "maxItems": 128,
               "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "criterion": { "type": "string", "minLength": 1, "maxLength": 4096 },
-                  "passed": { "type": "boolean" },
-                  "evidence": {
-                    "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/acceptance/items/properties/criterion"
-                  }
-                },
-                "required": ["criterion", "passed"],
-                "additionalProperties": false
-              },
-              "maxItems": 128
+              "items": { "$ref": "#/definitions/__schema2" }
             },
             "changed_files": {
+              "maxItems": 100000,
               "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "path": { "type": "string", "minLength": 1, "maxLength": 4096 },
-                  "status": {
-                    "type": "string",
-                    "enum": [
-                      "added",
-                      "modified",
-                      "deleted",
-                      "renamed",
-                      "copied",
-                      "type_changed",
-                      "untracked"
-                    ]
-                  },
-                  "additions": { "type": "integer", "minimum": 0 },
-                  "deletions": {
-                    "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/changed_files/items/properties/additions"
-                  },
-                  "binary": { "type": "boolean" },
-                  "previous_path": { "type": "string", "minLength": 1, "maxLength": 4096 }
-                },
-                "required": ["path", "status", "additions", "deletions", "binary"],
-                "additionalProperties": false
-              },
-              "maxItems": 100000
+              "items": { "$ref": "#/definitions/__schema5" }
             },
             "diff_stat": {
               "type": "object",
               "properties": {
-                "files_changed": {
-                  "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/changed_files/items/properties/additions"
-                },
-                "insertions": {
-                  "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/changed_files/items/properties/additions"
-                },
-                "deletions": {
-                  "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/changed_files/items/properties/additions"
-                },
-                "binary_files": {
-                  "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/changed_files/items/properties/additions"
-                }
+                "files_changed": { "$ref": "#/definitions/__schema6" },
+                "insertions": { "$ref": "#/definitions/__schema6" },
+                "deletions": { "$ref": "#/definitions/__schema6" },
+                "binary_files": { "$ref": "#/definitions/__schema6" }
               },
               "required": ["files_changed", "insertions", "deletions", "binary_files"],
               "additionalProperties": false
             },
             "tests": {
+              "maxItems": 256,
               "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "name": {
-                    "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/acceptance/items/properties/criterion"
-                  },
-                  "status": {
-                    "type": "string",
-                    "enum": ["passed", "failed", "skipped", "not_run"]
-                  },
-                  "command": {
-                    "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/acceptance/items/properties/criterion"
-                  },
-                  "duration_ms": {
-                    "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/changed_files/items/properties/additions"
-                  },
-                  "total": {
-                    "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/changed_files/items/properties/additions"
-                  },
-                  "passed": {
-                    "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/changed_files/items/properties/additions"
-                  },
-                  "failed": {
-                    "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/changed_files/items/properties/additions"
-                  },
-                  "skipped": {
-                    "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/changed_files/items/properties/additions"
-                  },
-                  "report_artifact_id": {
-                    "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/task_id"
-                  }
-                },
-                "required": ["name", "status"],
-                "additionalProperties": false
-              },
-              "maxItems": 256
+              "items": { "$ref": "#/definitions/__schema7" }
             },
             "warnings": {
+              "maxItems": 256,
               "type": "array",
-              "items": {
-                "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/acceptance/items/properties/criterion"
-              },
-              "maxItems": 256
+              "items": { "$ref": "#/definitions/__schema3" }
             },
             "artifacts": {
               "type": "object",
               "properties": {
                 "artifacts": {
+                  "maxItems": 1024,
                   "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "artifact_id": {
-                        "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/task_id"
-                      },
-                      "task_id": {
-                        "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/task_id"
-                      },
-                      "kind": {
-                        "type": "string",
-                        "enum": [
-                          "patch",
-                          "diff_stat",
-                          "changed_files",
-                          "test_report",
-                          "command_log",
-                          "agent_log",
-                          "summary",
-                          "other"
-                        ]
-                      },
-                      "name": {
-                        "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/acceptance/items/properties/criterion"
-                      },
-                      "media_type": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 255,
-                        "pattern": "^[A-Za-z0-9][A-Za-z0-9!#$%&'*+.^_`|~-]*\\/[A-Za-z0-9][A-Za-z0-9!#$%&'*+.^_`|~-]*(?:;.*)?$"
-                      },
-                      "encoding": { "type": "string", "enum": ["utf8", "base64"] },
-                      "bytes": {
-                        "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/changed_files/items/properties/additions"
-                      },
-                      "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
-                      "uri": { "type": "string", "minLength": 1, "maxLength": 2048 },
-                      "created_at": { "type": "string", "format": "date-time" }
-                    },
-                    "required": [
-                      "artifact_id",
-                      "task_id",
-                      "kind",
-                      "name",
-                      "media_type",
-                      "encoding",
-                      "bytes",
-                      "sha256",
-                      "uri",
-                      "created_at"
-                    ],
-                    "additionalProperties": false
-                  },
-                  "maxItems": 1024
+                  "items": { "$ref": "#/definitions/__schema8" }
                 },
-                "total_bytes": {
-                  "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/changed_files/items/properties/additions"
-                }
+                "total_bytes": { "$ref": "#/definitions/__schema6" }
               },
               "required": ["artifacts", "total_bytes"],
               "additionalProperties": false
@@ -212,20 +69,12 @@
             "delegation_decision": {
               "type": "object",
               "properties": {
-                "strategy": { "type": "string", "enum": ["auto", "single", "multi"] },
-                "resolved_strategy": { "type": "string", "enum": ["single", "multi"] },
-                "reason": { "type": "string", "minLength": 1, "maxLength": 100000 },
-                "roles": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/task_id"
-                  },
-                  "maxItems": 32
-                },
-                "decided_by": { "type": "string", "enum": ["codex", "bridge", "dsh"] },
-                "decided_at": {
-                  "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/artifacts/properties/artifacts/items/properties/created_at"
-                }
+                "strategy": { "$ref": "#/definitions/__schema10" },
+                "resolved_strategy": { "$ref": "#/definitions/__schema11" },
+                "reason": { "$ref": "#/definitions/__schema12" },
+                "roles": { "$ref": "#/definitions/__schema13" },
+                "decided_by": { "$ref": "#/definitions/__schema14" },
+                "decided_at": { "$ref": "#/definitions/__schema9" }
               },
               "required": [
                 "strategy",
@@ -240,50 +89,15 @@
             "delegation_evidence": {
               "type": "object",
               "properties": {
-                "children_requested": { "type": "integer", "minimum": 0, "maximum": 128 },
-                "children_completed": { "type": "integer", "minimum": 0, "maximum": 128 },
-                "children_failed": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 128,
-                  "default": 0
-                },
-                "child_task_ids": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/task_id"
-                  },
-                  "maxItems": 128,
-                  "default": []
-                },
-                "roles": {
-                  "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/delegation_decision/properties/roles",
-                  "default": []
-                },
-                "observed": {
-                  "type": "object",
-                  "properties": {
-                    "subagent_calls": { "type": "integer", "minimum": 0, "maximum": 128 },
-                    "tool_names": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/acceptance/items/properties/criterion"
-                      },
-                      "maxItems": 256
-                    }
-                  },
-                  "required": ["subagent_calls", "tool_names"],
-                  "additionalProperties": false
-                },
-                "source": {
-                  "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/delegation_decision/properties/decided_by"
-                },
-                "summary": {
-                  "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/acceptance/items/properties/criterion"
-                },
-                "recorded_at": {
-                  "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/artifacts/properties/artifacts/items/properties/created_at"
-                }
+                "children_requested": { "$ref": "#/definitions/__schema15" },
+                "children_completed": { "$ref": "#/definitions/__schema16" },
+                "children_failed": { "$ref": "#/definitions/__schema17" },
+                "child_task_ids": { "$ref": "#/definitions/__schema18" },
+                "roles": { "$ref": "#/definitions/__schema19" },
+                "observed": { "$ref": "#/definitions/__schema20" },
+                "source": { "$ref": "#/definitions/__schema14" },
+                "summary": { "$ref": "#/definitions/__schema21" },
+                "recorded_at": { "$ref": "#/definitions/__schema9" }
               },
               "required": ["children_requested", "children_completed", "source", "recorded_at"],
               "additionalProperties": false
@@ -291,61 +105,25 @@
             "usage": {
               "type": "object",
               "properties": {
-                "input_tokens": {
-                  "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/changed_files/items/properties/additions"
-                },
-                "output_tokens": {
-                  "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/changed_files/items/properties/additions"
-                },
-                "total_tokens": {
-                  "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/changed_files/items/properties/additions"
-                },
-                "cost_usd": { "type": "number", "minimum": 0 },
+                "input_tokens": { "allOf": [{ "$ref": "#/definitions/__schema6" }] },
+                "output_tokens": { "allOf": [{ "$ref": "#/definitions/__schema6" }] },
+                "total_tokens": { "allOf": [{ "$ref": "#/definitions/__schema6" }] },
+                "cost_usd": { "allOf": [{ "$ref": "#/definitions/__schema22" }] },
                 "providers": {
+                  "maxItems": 128,
                   "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "provider": {
-                        "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/acceptance/items/properties/criterion"
-                      },
-                      "model": {
-                        "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/acceptance/items/properties/criterion"
-                      },
-                      "input_tokens": {
-                        "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/changed_files/items/properties/additions"
-                      },
-                      "output_tokens": {
-                        "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/changed_files/items/properties/additions"
-                      },
-                      "total_tokens": {
-                        "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/changed_files/items/properties/additions"
-                      },
-                      "cost_usd": {
-                        "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/usage/properties/cost_usd"
-                      }
-                    },
-                    "required": ["provider", "model"],
-                    "additionalProperties": false
-                  },
-                  "maxItems": 128
+                  "items": { "$ref": "#/definitions/__schema23" }
                 }
               },
               "required": ["providers"],
               "additionalProperties": false
             },
-            "started_at": {
-              "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/artifacts/properties/artifacts/items/properties/created_at"
-            },
-            "completed_at": {
-              "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/artifacts/properties/artifacts/items/properties/created_at"
-            },
+            "started_at": { "allOf": [{ "$ref": "#/definitions/__schema9" }] },
+            "completed_at": { "$ref": "#/definitions/__schema9" },
             "error": {
               "type": "object",
               "properties": {
-                "protocol_version": {
-                  "$ref": "#/definitions/get_task_resultOutput/properties/protocol_version"
-                },
+                "protocol_version": { "$ref": "#/definitions/__schema0" },
                 "code": {
                   "type": "string",
                   "enum": [
@@ -383,30 +161,8 @@
                 "retryable": { "type": "boolean" },
                 "details": {
                   "type": "object",
-                  "additionalProperties": {
-                    "anyOf": [
-                      {
-                        "anyOf": [
-                          { "type": "string" },
-                          { "type": "number" },
-                          { "type": "boolean" },
-                          { "type": "null" }
-                        ]
-                      },
-                      {
-                        "type": "array",
-                        "items": {
-                          "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/error/properties/details/additionalProperties"
-                        }
-                      },
-                      {
-                        "type": "object",
-                        "additionalProperties": {
-                          "$ref": "#/definitions/get_task_resultOutput/properties/result/properties/error/properties/details/additionalProperties"
-                        }
-                      }
-                    ]
-                  }
+                  "propertyNames": { "type": "string" },
+                  "additionalProperties": { "$ref": "#/definitions/__schema24" }
                 }
               },
               "required": ["protocol_version", "code", "message", "retryable"],
@@ -433,6 +189,166 @@
       },
       "required": ["protocol_version", "result"],
       "additionalProperties": false
+    },
+    "__schema0": { "type": "string", "const": "bridge.dsh.dev/v1alpha1" },
+    "__schema1": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "__schema2": {
+      "type": "object",
+      "properties": {
+        "criterion": { "$ref": "#/definitions/__schema3" },
+        "passed": { "type": "boolean" },
+        "evidence": { "allOf": [{ "$ref": "#/definitions/__schema3" }] }
+      },
+      "required": ["criterion", "passed"],
+      "additionalProperties": false
+    },
+    "__schema3": { "maxLength": 4096, "allOf": [{ "$ref": "#/definitions/__schema4" }] },
+    "__schema4": { "type": "string", "minLength": 1 },
+    "__schema5": {
+      "type": "object",
+      "properties": {
+        "path": { "type": "string", "minLength": 1, "maxLength": 4096 },
+        "status": {
+          "type": "string",
+          "enum": ["added", "modified", "deleted", "renamed", "copied", "type_changed", "untracked"]
+        },
+        "additions": { "$ref": "#/definitions/__schema6" },
+        "deletions": { "$ref": "#/definitions/__schema6" },
+        "binary": { "type": "boolean" },
+        "previous_path": { "type": "string", "minLength": 1, "maxLength": 4096 }
+      },
+      "required": ["path", "status", "additions", "deletions", "binary"],
+      "additionalProperties": false
+    },
+    "__schema6": { "type": "integer", "minimum": 0 },
+    "__schema7": {
+      "type": "object",
+      "properties": {
+        "name": { "$ref": "#/definitions/__schema3" },
+        "status": { "type": "string", "enum": ["passed", "failed", "skipped", "not_run"] },
+        "command": { "allOf": [{ "$ref": "#/definitions/__schema3" }] },
+        "duration_ms": { "allOf": [{ "$ref": "#/definitions/__schema6" }] },
+        "total": { "allOf": [{ "$ref": "#/definitions/__schema6" }] },
+        "passed": { "allOf": [{ "$ref": "#/definitions/__schema6" }] },
+        "failed": { "allOf": [{ "$ref": "#/definitions/__schema6" }] },
+        "skipped": { "allOf": [{ "$ref": "#/definitions/__schema6" }] },
+        "report_artifact_id": { "allOf": [{ "$ref": "#/definitions/__schema1" }] }
+      },
+      "required": ["name", "status"],
+      "additionalProperties": false
+    },
+    "__schema8": {
+      "type": "object",
+      "properties": {
+        "artifact_id": { "$ref": "#/definitions/__schema1" },
+        "task_id": { "$ref": "#/definitions/__schema1" },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "patch",
+            "diff_stat",
+            "changed_files",
+            "test_report",
+            "command_log",
+            "agent_log",
+            "summary",
+            "other"
+          ]
+        },
+        "name": { "$ref": "#/definitions/__schema3" },
+        "media_type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9!#$%&'*+.^_`|~-]*\\/[A-Za-z0-9][A-Za-z0-9!#$%&'*+.^_`|~-]*(?:;.*)?$"
+        },
+        "encoding": { "type": "string", "enum": ["utf8", "base64"] },
+        "bytes": { "$ref": "#/definitions/__schema6" },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "uri": { "type": "string", "minLength": 1, "maxLength": 2048 },
+        "created_at": { "$ref": "#/definitions/__schema9" }
+      },
+      "required": [
+        "artifact_id",
+        "task_id",
+        "kind",
+        "name",
+        "media_type",
+        "encoding",
+        "bytes",
+        "sha256",
+        "uri",
+        "created_at"
+      ],
+      "additionalProperties": false
+    },
+    "__schema9": { "type": "string", "format": "date-time" },
+    "__schema10": { "type": "string", "enum": ["auto", "single", "multi"] },
+    "__schema11": { "type": "string", "enum": ["single", "multi"] },
+    "__schema12": { "maxLength": 100000, "allOf": [{ "$ref": "#/definitions/__schema4" }] },
+    "__schema13": {
+      "maxItems": 32,
+      "type": "array",
+      "items": { "$ref": "#/definitions/__schema1" }
+    },
+    "__schema14": { "type": "string", "enum": ["codex", "bridge", "dsh"] },
+    "__schema15": { "maximum": 128, "allOf": [{ "$ref": "#/definitions/__schema6" }] },
+    "__schema16": { "maximum": 128, "allOf": [{ "$ref": "#/definitions/__schema6" }] },
+    "__schema17": {
+      "default": 0,
+      "maximum": 128,
+      "allOf": [{ "$ref": "#/definitions/__schema6" }]
+    },
+    "__schema18": {
+      "default": [],
+      "maxItems": 128,
+      "type": "array",
+      "items": { "$ref": "#/definitions/__schema1" }
+    },
+    "__schema19": { "default": [], "allOf": [{ "$ref": "#/definitions/__schema13" }] },
+    "__schema20": {
+      "type": "object",
+      "properties": {
+        "subagent_calls": { "maximum": 128, "allOf": [{ "$ref": "#/definitions/__schema6" }] },
+        "tool_names": {
+          "maxItems": 256,
+          "type": "array",
+          "items": { "$ref": "#/definitions/__schema3" }
+        }
+      },
+      "required": ["subagent_calls", "tool_names"],
+      "additionalProperties": false
+    },
+    "__schema21": { "allOf": [{ "$ref": "#/definitions/__schema3" }] },
+    "__schema22": { "type": "number", "minimum": 0 },
+    "__schema23": {
+      "type": "object",
+      "properties": {
+        "provider": { "$ref": "#/definitions/__schema3" },
+        "model": { "$ref": "#/definitions/__schema3" },
+        "input_tokens": { "allOf": [{ "$ref": "#/definitions/__schema6" }] },
+        "output_tokens": { "allOf": [{ "$ref": "#/definitions/__schema6" }] },
+        "total_tokens": { "allOf": [{ "$ref": "#/definitions/__schema6" }] },
+        "cost_usd": { "allOf": [{ "$ref": "#/definitions/__schema22" }] }
+      },
+      "required": ["provider", "model"],
+      "additionalProperties": false
+    },
+    "__schema24": {
+      "anyOf": [
+        { "type": ["string", "number", "boolean", "null"] },
+        { "type": "array", "items": { "$ref": "#/definitions/__schema24" } },
+        {
+          "type": "object",
+          "propertyNames": { "type": "string" },
+          "additionalProperties": { "$ref": "#/definitions/__schema24" }
+        }
+      ]
     }
   },
   "$schema": "http://json-schema.org/draft-07/schema#"

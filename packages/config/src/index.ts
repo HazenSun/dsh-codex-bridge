@@ -315,7 +315,7 @@ const ProfileChangeRequestSchema = z.discriminatedUnion('operation', [
     .object({
       operation: z.literal('update'),
       profile_id: IdentifierSchema,
-      changes: z.record(z.unknown()).optional(),
+      changes: z.record(z.string(), z.unknown()).optional(),
       profile: ProfileSchema.optional(),
       clear_reasoning_effort: z.boolean().optional(),
     })

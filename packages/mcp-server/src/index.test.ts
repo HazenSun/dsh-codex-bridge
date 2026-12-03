@@ -1,6 +1,8 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { afterEach, describe, expect, it } from 'vitest';
+import type { JsonSchemaType } from '@modelcontextprotocol/sdk/validation';
+import { AjvJsonSchemaValidator } from '@modelcontextprotocol/sdk/validation/ajv';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { PROTOCOL_VERSION, type ProfileChange } from '@dsh-codex-bridge/protocol';
 
@@ -69,8 +71,8 @@ afterEach(async () => {
   await Promise.all(servers.splice(0).map(async (server) => server.close()));
 });
 
-async function fixture(): Promise<Client> {
-  const server = createBridgeMcpServer({ setup });
+async function fixture(setupPort: BridgeSetupPort = setup): Promise<Client> {
+  const server = createBridgeMcpServer({ setup: setupPort });
   const client = new Client({ name: 'test-client', version: '1.0.0' });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   servers.push(server);
@@ -99,6 +101,20 @@ describe('setup-mode MCP', () => {
     expect(status.structuredContent).toMatchObject({ state: 'ready' });
   });
 
+  it('publishes a usable Profile change schema through tools/list', async () => {
+    const client = await fixture();
+    const { tools } = await client.listTools();
+    const preview = tools.find((tool) => tool.name === 'preview_profile_change');
+    expect(preview).toBeDefined();
+    const validate = new AjvJsonSchemaValidator().getValidator(
+      preview!.inputSchema as JsonSchemaType,
+    );
+    expect(validate({ protocol_version: PROTOCOL_VERSION, change }).valid).toBe(true);
+    expect(
+      validate({ protocol_version: PROTOCOL_VERSION, change: { ...change, profile_id: '' } }).valid,
+    ).toBe(false);
+  });
+
   it('keeps Profile mutation preview and apply as separate calls', async () => {
     const client = await fixture();
     const preview = await client.callTool({
@@ -119,5 +135,25 @@ describe('setup-mode MCP', () => {
       changed: true,
       restart_required: true,
     });
+  });
+
+  it('reports missing rollback arguments and accepts a corrected call on the same client', async () => {
+    const rollbackProfileChange = vi.fn((expectedRevision: string) =>
+      setup.rollbackProfileChange(expectedRevision),
+    );
+    const client = await fixture({ ...setup, rollbackProfileChange });
+
+    const invalid = await client.callTool({ name: 'rollback_profile_change' });
+    expect(invalid.isError).toBe(true);
+    expect(invalid.content).toMatchObject([{ type: 'text' }]);
+    expect(invalid.content).toHaveProperty('0.text', expect.stringContaining('expected_revision'));
+    expect(rollbackProfileChange).not.toHaveBeenCalled();
+
+    const result = await client.callTool({
+      name: 'rollback_profile_change',
+      arguments: { protocol_version: PROTOCOL_VERSION, expected_revision: revision },
+    });
+    expect(rollbackProfileChange).toHaveBeenCalledExactlyOnceWith(revision);
+    expect(result.structuredContent).toMatchObject({ previous_revision: revision, changed: true });
   });
 });

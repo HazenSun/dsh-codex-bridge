@@ -566,9 +566,11 @@ describe('TaskEngine', () => {
 
   it('runs an isolated task and returns content-addressed evidence', async () => {
     const runtime = new WritingRuntime();
+    const store = new MemoryTaskStore();
+    const saves = vi.spyOn(store, 'save');
     const engine = new TaskEngine({
       config: registry(),
-      store: new MemoryTaskStore(),
+      store,
       artifacts: new MemoryArtifacts(),
       runtime,
     });
@@ -577,6 +579,14 @@ describe('TaskEngine', () => {
     const result = await engine.result(task.task_id);
 
     expect(task.status).toBe(TaskStatus.completed);
+    const completed = saves.mock.calls
+      .map(([record]) => record)
+      .filter((record) => record.task.status === TaskStatus.completed);
+    expect(completed).toHaveLength(1);
+    expect(completed[0]?.result).toMatchObject({
+      status: TaskStatus.completed,
+      completed_at: task.finished_at,
+    });
     expect(result.run_id).toBe(task.run_id);
     expect(result.artifacts.artifacts.map((artifact) => artifact.kind)).toContain('patch');
     expect(await readFile(join(runtime.calls[0]!.cwd, 'generated.txt'), 'utf8')).toBe('run-1\n');

@@ -9,6 +9,19 @@ import {
 } from '../src/index.js';
 
 describe('MCP contract', () => {
+  it('preserves omitted fields in partial Profile updates', () => {
+    const patch = {
+      operation: 'update',
+      profile_id: 'worker',
+      changes: {
+        delegation: { max_children: 2 },
+        policy: { timeout_seconds: 90 },
+        workspace: {},
+      },
+    };
+    expect(ProfileChangeSchema.parse(patch)).toEqual(patch);
+  });
+
   it('rejects contradictory reasoning changes', () => {
     expect(() =>
       ProfileChangeSchema.parse({

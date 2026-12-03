@@ -5,28 +5,18 @@
       "type": "object",
       "properties": {
         "protocol_version": { "type": "string", "const": "bridge.dsh.dev/v1alpha1" },
-        "workspace_id": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
-        },
-        "project_id": { "$ref": "#/definitions/workspace/properties/workspace_id" },
+        "workspace_id": { "$ref": "#/definitions/__schema0" },
+        "project_id": { "$ref": "#/definitions/__schema0" },
         "mode": { "type": "string", "enum": ["isolated_worktree", "patch_only"] },
         "status": {
           "type": "string",
           "enum": ["preparing", "ready", "dirty", "released", "missing"]
         },
-        "base_revision": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256,
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:/-]*$"
-        },
-        "head_revision": { "$ref": "#/definitions/workspace/properties/base_revision" },
-        "created_at": { "type": "string", "format": "date-time" },
-        "updated_at": { "$ref": "#/definitions/workspace/properties/created_at" },
-        "released_at": { "$ref": "#/definitions/workspace/properties/created_at" }
+        "base_revision": { "$ref": "#/definitions/__schema1" },
+        "head_revision": { "allOf": [{ "$ref": "#/definitions/__schema1" }] },
+        "created_at": { "$ref": "#/definitions/__schema2" },
+        "updated_at": { "$ref": "#/definitions/__schema2" },
+        "released_at": { "allOf": [{ "$ref": "#/definitions/__schema2" }] }
       },
       "required": [
         "protocol_version",
@@ -39,7 +29,20 @@
         "updated_at"
       ],
       "additionalProperties": false
-    }
+    },
+    "__schema0": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "__schema1": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~:/-]*$"
+    },
+    "__schema2": { "type": "string", "format": "date-time" }
   },
   "$schema": "http://json-schema.org/draft-07/schema#"
 }
