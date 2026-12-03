@@ -4,88 +4,105 @@
     "list_profilesOutput": {
       "type": "object",
       "properties": {
-        "protocol_version": { "type": "string", "const": "bridge.dsh.dev/v1alpha1" },
+        "protocol_version": { "$ref": "#/definitions/__schema0" },
         "profiles": {
+          "maxItems": 256,
           "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "protocol_version": {
-                "$ref": "#/definitions/list_profilesOutput/properties/protocol_version"
-              },
-              "profile_id": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 128,
-                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
-              },
-              "description": { "type": "string", "minLength": 1, "maxLength": 100000 },
-              "capabilities": {
-                "type": "object",
-                "properties": {
-                  "supports_followup": { "type": "boolean" },
-                  "supports_cancel": { "type": "boolean" },
-                  "supports_subagents": { "type": "boolean" },
-                  "supported_workspace_modes": {
-                    "type": "array",
-                    "items": { "type": "string", "enum": ["isolated_worktree", "patch_only"] },
-                    "minItems": 1,
-                    "maxItems": 2
-                  }
-                },
-                "required": [
-                  "supports_followup",
-                  "supports_cancel",
-                  "supports_subagents",
-                  "supported_workspace_modes"
-                ],
-                "additionalProperties": false
-              },
-              "delegation": {
-                "type": "object",
-                "properties": {
-                  "max_depth": { "type": "integer", "minimum": 0, "maximum": 32 },
-                  "max_children": { "type": "integer", "minimum": 0, "maximum": 128 },
-                  "roles": {
-                    "type": "array",
-                    "items": {
-                      "$ref": "#/definitions/list_profilesOutput/properties/profiles/items/properties/profile_id"
-                    },
-                    "maxItems": 32
-                  }
-                },
-                "required": ["max_depth", "max_children", "roles"],
-                "additionalProperties": false
-              },
-              "max_tokens": { "type": "integer", "exclusiveMinimum": 0, "maximum": 1000000 },
-              "timeout_seconds": { "type": "integer", "exclusiveMinimum": 0, "maximum": 86400 },
-              "workspace_modes": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/definitions/list_profilesOutput/properties/profiles/items/properties/capabilities/properties/supported_workspace_modes/items"
-                },
-                "minItems": 1,
-                "maxItems": 2
-              }
-            },
-            "required": [
-              "protocol_version",
-              "profile_id",
-              "description",
-              "capabilities",
-              "delegation",
-              "max_tokens",
-              "timeout_seconds",
-              "workspace_modes"
-            ],
-            "additionalProperties": false
-          },
-          "maxItems": 256
+          "items": { "$ref": "#/definitions/__schema1" }
         }
       },
       "required": ["protocol_version", "profiles"],
       "additionalProperties": false
-    }
+    },
+    "__schema0": { "type": "string", "const": "bridge.dsh.dev/v1alpha1" },
+    "__schema1": {
+      "type": "object",
+      "properties": {
+        "protocol_version": { "$ref": "#/definitions/__schema0" },
+        "profile_id": { "$ref": "#/definitions/__schema2" },
+        "description": { "type": "string", "minLength": 1, "maxLength": 100000 },
+        "capabilities": {
+          "type": "object",
+          "properties": {
+            "supports_followup": { "type": "boolean" },
+            "supports_cancel": { "type": "boolean" },
+            "supports_subagents": { "type": "boolean" },
+            "supported_workspace_modes": {
+              "minItems": 1,
+              "maxItems": 2,
+              "type": "array",
+              "items": { "$ref": "#/definitions/__schema3" }
+            }
+          },
+          "required": [
+            "supports_followup",
+            "supports_cancel",
+            "supports_subagents",
+            "supported_workspace_modes"
+          ],
+          "additionalProperties": false
+        },
+        "delegation": {
+          "type": "object",
+          "properties": {
+            "max_depth": {
+              "type": "integer",
+              "maximum": 32,
+              "allOf": [{ "$ref": "#/definitions/__schema4" }]
+            },
+            "max_children": {
+              "type": "integer",
+              "maximum": 128,
+              "allOf": [{ "$ref": "#/definitions/__schema4" }]
+            },
+            "roles": {
+              "maxItems": 32,
+              "type": "array",
+              "items": { "$ref": "#/definitions/__schema2" }
+            }
+          },
+          "required": ["max_depth", "max_children", "roles"],
+          "additionalProperties": false
+        },
+        "max_tokens": {
+          "type": "integer",
+          "maximum": 1000000,
+          "allOf": [{ "$ref": "#/definitions/__schema6" }]
+        },
+        "timeout_seconds": {
+          "type": "integer",
+          "maximum": 86400,
+          "allOf": [{ "$ref": "#/definitions/__schema6" }]
+        },
+        "workspace_modes": {
+          "minItems": 1,
+          "maxItems": 2,
+          "type": "array",
+          "items": { "$ref": "#/definitions/__schema3" }
+        }
+      },
+      "required": [
+        "protocol_version",
+        "profile_id",
+        "description",
+        "capabilities",
+        "delegation",
+        "max_tokens",
+        "timeout_seconds",
+        "workspace_modes"
+      ],
+      "additionalProperties": false
+    },
+    "__schema2": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "__schema3": { "type": "string", "enum": ["isolated_worktree", "patch_only"] },
+    "__schema4": { "minimum": 0, "allOf": [{ "$ref": "#/definitions/__schema5" }] },
+    "__schema5": { "type": "integer" },
+    "__schema6": { "exclusiveMinimum": 0, "allOf": [{ "$ref": "#/definitions/__schema5" }] }
   },
   "$schema": "http://json-schema.org/draft-07/schema#"
 }

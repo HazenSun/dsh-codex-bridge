@@ -6,66 +6,67 @@
       "properties": {
         "protocol_version": { "type": "string", "const": "bridge.dsh.dev/v1alpha1" },
         "providers": {
+          "maxItems": 256,
           "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "provider": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 128,
-                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
-              },
-              "name": { "type": "string", "minLength": 1, "maxLength": 4096 },
-              "configured": { "type": "boolean" },
-              "models": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "model": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 256,
-                      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/+@-]*$"
-                    },
-                    "name": {
-                      "$ref": "#/definitions/discover_dsh_modelsOutput/properties/providers/items/properties/name"
-                    },
-                    "description": { "type": "string", "minLength": 1, "maxLength": 100000 },
-                    "input_modalities": {
-                      "type": "array",
-                      "items": { "type": "string", "enum": ["text", "image"] },
-                      "maxItems": 2
-                    },
-                    "reasoning_efforts": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/definitions/discover_dsh_modelsOutput/properties/providers/items/properties/provider"
-                      },
-                      "maxItems": 32
-                    },
-                    "default_reasoning_effort": {
-                      "$ref": "#/definitions/discover_dsh_modelsOutput/properties/providers/items/properties/provider"
-                    },
-                    "context_window": { "type": "integer", "exclusiveMinimum": 0 },
-                    "default_max_tokens": { "type": "integer", "exclusiveMinimum": 0 }
-                  },
-                  "required": ["model", "name"],
-                  "additionalProperties": false
-                },
-                "maxItems": 2048
-              }
-            },
-            "required": ["provider", "name", "configured", "models"],
-            "additionalProperties": false
-          },
-          "maxItems": 256
+          "items": { "$ref": "#/definitions/__schema0" }
         }
       },
       "required": ["protocol_version", "providers"],
       "additionalProperties": false
-    }
+    },
+    "__schema0": {
+      "type": "object",
+      "properties": {
+        "provider": { "$ref": "#/definitions/__schema1" },
+        "name": { "$ref": "#/definitions/__schema2" },
+        "configured": { "type": "boolean" },
+        "models": {
+          "maxItems": 2048,
+          "type": "array",
+          "items": { "$ref": "#/definitions/__schema4" }
+        }
+      },
+      "required": ["provider", "name", "configured", "models"],
+      "additionalProperties": false
+    },
+    "__schema1": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "__schema2": { "maxLength": 4096, "allOf": [{ "$ref": "#/definitions/__schema3" }] },
+    "__schema3": { "type": "string", "minLength": 1 },
+    "__schema4": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/+@-]*$"
+        },
+        "name": { "$ref": "#/definitions/__schema2" },
+        "description": { "maxLength": 100000, "allOf": [{ "$ref": "#/definitions/__schema3" }] },
+        "input_modalities": {
+          "maxItems": 2,
+          "type": "array",
+          "items": { "$ref": "#/definitions/__schema5" }
+        },
+        "reasoning_efforts": {
+          "maxItems": 32,
+          "type": "array",
+          "items": { "$ref": "#/definitions/__schema1" }
+        },
+        "default_reasoning_effort": { "allOf": [{ "$ref": "#/definitions/__schema1" }] },
+        "context_window": { "allOf": [{ "$ref": "#/definitions/__schema6" }] },
+        "default_max_tokens": { "allOf": [{ "$ref": "#/definitions/__schema6" }] }
+      },
+      "required": ["model", "name"],
+      "additionalProperties": false
+    },
+    "__schema5": { "type": "string", "enum": ["text", "image"] },
+    "__schema6": { "type": "integer", "exclusiveMinimum": 0 }
   },
   "$schema": "http://json-schema.org/draft-07/schema#"
 }

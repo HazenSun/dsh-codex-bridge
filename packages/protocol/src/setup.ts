@@ -4,20 +4,35 @@ import {
   IdentifierSchema,
   LongTextSchema,
   ModelIdSchema,
+  PositiveIntSchema,
   ProfileIdSchema,
   ProtocolVersionSchema,
   ShortTextSchema,
 } from './constants.js';
 import { ProfileSchema } from './profile.js';
 
+// Creation defaults must not fill omitted fields when applying a partial Profile update.
+function patchSection<Shape extends Record<string, z.ZodType>>(shape: Shape) {
+  type Fields = {
+    [K in keyof Shape]: Shape[K] extends z.ZodDefault<infer Inner> ? Inner : Shape[K];
+  };
+  const fields = Object.fromEntries(
+    Object.entries(shape).map(([key, field]) => [
+      key,
+      field instanceof z.ZodDefault ? field.unwrap() : field,
+    ]),
+  ) as Fields;
+  return z.strictObject(fields).partial().optional();
+}
+
 const ProfileUpdateSchema = z
   .object({
     description: LongTextSchema.optional(),
-    dsh: ProfileSchema.shape.dsh.partial().strict().optional(),
-    delegation: ProfileSchema.shape.delegation.partial().strict().optional(),
-    workspace: ProfileSchema.shape.workspace.partial().strict().optional(),
-    policy: ProfileSchema.shape.policy.partial().strict().optional(),
-    capabilities: ProfileSchema.shape.capabilities.unwrap().partial().strict().optional(),
+    dsh: patchSection(ProfileSchema.shape.dsh.shape),
+    delegation: patchSection(ProfileSchema.shape.delegation.shape),
+    workspace: patchSection(ProfileSchema.shape.workspace.shape),
+    policy: patchSection(ProfileSchema.shape.policy.shape),
+    capabilities: patchSection(ProfileSchema.shape.capabilities.unwrap().shape),
     metadata: ProfileSchema.shape.metadata.unwrap().optional(),
   })
   .strict();
@@ -70,8 +85,8 @@ export const DshModelSummarySchema = z
       .optional(),
     reasoning_efforts: z.array(IdentifierSchema).max(32).optional(),
     default_reasoning_effort: IdentifierSchema.optional(),
-    context_window: z.number().int().positive().optional(),
-    default_max_tokens: z.number().int().positive().optional(),
+    context_window: PositiveIntSchema.optional(),
+    default_max_tokens: PositiveIntSchema.optional(),
   })
   .strict();
 export type DshModelSummary = z.infer<typeof DshModelSummarySchema>;

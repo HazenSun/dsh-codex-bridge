@@ -5,24 +5,26 @@
       "type": "object",
       "properties": {
         "protocol_version": { "type": "string", "const": "bridge.dsh.dev/v1alpha1" },
-        "task_id": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
-        },
-        "feedback": { "type": "string", "minLength": 1, "maxLength": 100000 },
+        "task_id": { "$ref": "#/definitions/__schema0" },
+        "feedback": { "$ref": "#/definitions/__schema1" },
         "acceptance_criteria": {
+          "maxItems": 128,
           "type": "array",
-          "items": { "$ref": "#/definitions/continue_taskInput/properties/feedback" },
-          "maxItems": 128
+          "items": { "$ref": "#/definitions/__schema1" }
         },
-        "expected_run_id": { "$ref": "#/definitions/continue_taskInput/properties/task_id" },
-        "idempotency_key": { "$ref": "#/definitions/continue_taskInput/properties/task_id" }
+        "expected_run_id": { "allOf": [{ "$ref": "#/definitions/__schema0" }] },
+        "idempotency_key": { "allOf": [{ "$ref": "#/definitions/__schema0" }] }
       },
       "required": ["protocol_version", "task_id", "feedback"],
       "additionalProperties": false
-    }
+    },
+    "__schema0": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "__schema1": { "type": "string", "minLength": 1, "maxLength": 100000 }
   },
   "$schema": "http://json-schema.org/draft-07/schema#"
 }

@@ -18,32 +18,18 @@
             "upgrade_required"
           ]
         },
-        "config_path": { "type": "string", "minLength": 1, "maxLength": 100000 },
+        "config_path": { "$ref": "#/definitions/__schema0" },
         "config_revision": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
         "restart_required": { "type": "boolean" },
         "checks": {
+          "maxItems": 32,
           "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "name": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 128,
-                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
-              },
-              "status": { "type": "string", "enum": ["ok", "missing", "invalid", "skipped"] },
-              "message": { "$ref": "#/definitions/get_setup_statusOutput/properties/config_path" }
-            },
-            "required": ["name", "status"],
-            "additionalProperties": false
-          },
-          "maxItems": 32
+          "items": { "$ref": "#/definitions/__schema2" }
         },
         "next_actions": {
+          "maxItems": 16,
           "type": "array",
-          "items": { "type": "string", "minLength": 1, "maxLength": 4096 },
-          "maxItems": 16
+          "items": { "$ref": "#/definitions/__schema3" }
         }
       },
       "required": [
@@ -55,7 +41,25 @@
         "next_actions"
       ],
       "additionalProperties": false
-    }
+    },
+    "__schema0": { "maxLength": 100000, "allOf": [{ "$ref": "#/definitions/__schema1" }] },
+    "__schema1": { "type": "string", "minLength": 1 },
+    "__schema2": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+        },
+        "status": { "type": "string", "enum": ["ok", "missing", "invalid", "skipped"] },
+        "message": { "allOf": [{ "$ref": "#/definitions/__schema0" }] }
+      },
+      "required": ["name", "status"],
+      "additionalProperties": false
+    },
+    "__schema3": { "maxLength": 4096, "allOf": [{ "$ref": "#/definitions/__schema1" }] }
   },
   "$schema": "http://json-schema.org/draft-07/schema#"
 }

@@ -5,20 +5,27 @@
       "type": "object",
       "properties": {
         "protocol_version": { "type": "string", "const": "bridge.dsh.dev/v1alpha1" },
-        "task_id": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+        "task_id": { "$ref": "#/definitions/__schema0" },
+        "artifact_id": { "$ref": "#/definitions/__schema0" },
+        "offset": { "minimum": 0, "allOf": [{ "$ref": "#/definitions/__schema1" }] },
+        "limit": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 1048576,
+          "allOf": [{ "$ref": "#/definitions/__schema1" }]
         },
-        "artifact_id": { "$ref": "#/definitions/read_task_artifactInput/properties/task_id" },
-        "offset": { "type": "integer", "minimum": 0 },
-        "limit": { "type": "integer", "exclusiveMinimum": 0, "maximum": 1048576 },
         "expected_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
       },
       "required": ["protocol_version", "task_id", "artifact_id", "offset", "limit"],
       "additionalProperties": false
-    }
+    },
+    "__schema0": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "__schema1": { "type": "integer" }
   },
   "$schema": "http://json-schema.org/draft-07/schema#"
 }

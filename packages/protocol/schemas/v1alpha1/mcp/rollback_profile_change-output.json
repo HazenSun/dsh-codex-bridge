@@ -5,14 +5,12 @@
       "type": "object",
       "properties": {
         "protocol_version": { "type": "string", "const": "bridge.dsh.dev/v1alpha1" },
-        "config_path": { "type": "string", "minLength": 1, "maxLength": 100000 },
-        "previous_revision": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
-        "config_revision": {
-          "$ref": "#/definitions/rollback_profile_changeOutput/properties/previous_revision"
-        },
+        "config_path": { "maxLength": 100000, "allOf": [{ "$ref": "#/definitions/__schema0" }] },
+        "previous_revision": { "$ref": "#/definitions/__schema1" },
+        "config_revision": { "$ref": "#/definitions/__schema1" },
         "changed": { "type": "boolean" },
         "restart_required": { "type": "boolean" },
-        "restored_from": { "type": "string", "minLength": 1, "maxLength": 4096 }
+        "restored_from": { "maxLength": 4096, "allOf": [{ "$ref": "#/definitions/__schema0" }] }
       },
       "required": [
         "protocol_version",
@@ -24,7 +22,9 @@
         "restored_from"
       ],
       "additionalProperties": false
-    }
+    },
+    "__schema0": { "type": "string", "minLength": 1 },
+    "__schema1": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
   },
   "$schema": "http://json-schema.org/draft-07/schema#"
 }

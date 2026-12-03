@@ -2,7 +2,7 @@ import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { format } from 'prettier';
-import { zodToJsonSchema } from 'zod-to-json-schema';
+import { z } from 'zod';
 
 import { PROTOCOL_SCHEMA_REGISTRY } from '../dist/schema-registry.js';
 
@@ -13,13 +13,16 @@ await rm(schemaRoot, { recursive: true, force: true });
 await mkdir(join(schemaRoot, 'mcp'), { recursive: true });
 
 async function writeSchema(relativePath, schema, name) {
-  const output = zodToJsonSchema(schema, {
-    name,
-    // Preserve the recursive JSON metadata contract instead of degrading it
-    // to `any` when a schema contains nested metadata or error details.
-    $refStrategy: 'root',
-    target: 'jsonSchema7',
+  const { $schema, definitions, ...root } = z.toJSONSchema(schema, {
+    target: 'draft-07',
+    io: 'input',
+    reused: 'ref',
   });
+  const output = {
+    $ref: `#/definitions/${name}`,
+    definitions: { [name]: root, ...definitions },
+    $schema,
+  };
   const target = join(schemaRoot, relativePath);
   await mkdir(dirname(target), { recursive: true });
   await writeFile(

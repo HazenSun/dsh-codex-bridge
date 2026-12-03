@@ -18,25 +18,20 @@
           "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
         },
         "delegation_depth": { "type": "integer", "minimum": 0, "maximum": 32 },
-        "project_id": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
-        },
-        "profile_id": { "$ref": "#/definitions/delegate_taskInput/properties/project_id" },
-        "objective": { "type": "string", "minLength": 1, "maxLength": 100000 },
+        "project_id": { "$ref": "#/definitions/__schema0" },
+        "profile_id": { "$ref": "#/definitions/__schema0" },
+        "objective": { "$ref": "#/definitions/__schema1" },
         "acceptance_criteria": {
-          "type": "array",
-          "items": { "$ref": "#/definitions/delegate_taskInput/properties/objective" },
+          "default": [],
           "maxItems": 128,
-          "default": []
+          "type": "array",
+          "items": { "$ref": "#/definitions/__schema1" }
         },
         "workspace": {
           "type": "object",
           "properties": {
             "mode": { "type": "string", "enum": ["isolated_worktree", "patch_only"] },
-            "base_ref": { "$ref": "#/definitions/delegate_taskInput/properties/project_id" }
+            "base_ref": { "allOf": [{ "$ref": "#/definitions/__schema0" }] }
           },
           "additionalProperties": false
         },
@@ -44,51 +39,49 @@
           "type": "object",
           "properties": {
             "strategy": {
+              "default": "auto",
               "type": "string",
-              "enum": ["auto", "single", "multi"],
-              "default": "auto"
+              "enum": ["auto", "single", "multi"]
             },
-            "reason": { "type": "string", "minLength": 1, "maxLength": 4096 },
+            "reason": { "maxLength": 4096, "allOf": [{ "$ref": "#/definitions/__schema2" }] },
             "roles": {
-              "type": "array",
-              "items": { "$ref": "#/definitions/delegate_taskInput/properties/project_id" },
+              "default": [],
               "maxItems": 32,
-              "default": []
+              "type": "array",
+              "items": { "$ref": "#/definitions/__schema0" }
             }
           },
           "additionalProperties": false
         },
-        "idempotency_key": { "$ref": "#/definitions/delegate_taskInput/properties/project_id" },
+        "idempotency_key": { "allOf": [{ "$ref": "#/definitions/__schema0" }] },
         "metadata": {
           "type": "object",
-          "additionalProperties": {
-            "anyOf": [
-              {
-                "anyOf": [
-                  { "type": "string" },
-                  { "type": "number" },
-                  { "type": "boolean" },
-                  { "type": "null" }
-                ]
-              },
-              {
-                "type": "array",
-                "items": {
-                  "$ref": "#/definitions/delegate_taskInput/properties/metadata/additionalProperties"
-                }
-              },
-              {
-                "type": "object",
-                "additionalProperties": {
-                  "$ref": "#/definitions/delegate_taskInput/properties/metadata/additionalProperties"
-                }
-              }
-            ]
-          }
+          "propertyNames": { "$ref": "#/definitions/__schema3" },
+          "additionalProperties": { "$ref": "#/definitions/__schema4" }
         }
       },
       "required": ["protocol_version", "project_id", "profile_id", "objective"],
       "additionalProperties": false
+    },
+    "__schema0": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "__schema1": { "maxLength": 100000, "allOf": [{ "$ref": "#/definitions/__schema2" }] },
+    "__schema2": { "type": "string", "minLength": 1 },
+    "__schema3": { "type": "string" },
+    "__schema4": {
+      "anyOf": [
+        { "type": ["string", "number", "boolean", "null"] },
+        { "type": "array", "items": { "$ref": "#/definitions/__schema4" } },
+        {
+          "type": "object",
+          "propertyNames": { "type": "string" },
+          "additionalProperties": { "$ref": "#/definitions/__schema4" }
+        }
+      ]
     }
   },
   "$schema": "http://json-schema.org/draft-07/schema#"

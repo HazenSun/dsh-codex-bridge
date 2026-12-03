@@ -4,27 +4,19 @@
     "profile": {
       "type": "object",
       "properties": {
-        "description": { "type": "string", "minLength": 1, "maxLength": 100000 },
+        "description": { "maxLength": 100000, "allOf": [{ "$ref": "#/definitions/__schema0" }] },
         "dsh": {
           "type": "object",
           "properties": {
-            "provider": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128,
-              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
-            },
-            "model": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 256,
-              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/+@-]*$"
-            },
-            "reasoning_effort": {
-              "$ref": "#/definitions/profile/properties/dsh/properties/provider"
-            },
-            "agent_preset": { "$ref": "#/definitions/profile/properties/dsh/properties/provider" },
-            "max_tokens": { "type": "integer", "exclusiveMinimum": 0, "maximum": 1000000 }
+            "provider": { "$ref": "#/definitions/__schema1" },
+            "model": { "$ref": "#/definitions/__schema2" },
+            "reasoning_effort": { "allOf": [{ "$ref": "#/definitions/__schema1" }] },
+            "agent_preset": { "$ref": "#/definitions/__schema1" },
+            "max_tokens": {
+              "type": "integer",
+              "maximum": 1000000,
+              "allOf": [{ "$ref": "#/definitions/__schema3" }]
+            }
           },
           "required": ["provider", "model", "agent_preset", "max_tokens"],
           "additionalProperties": false
@@ -32,32 +24,23 @@
         "delegation": {
           "type": "object",
           "properties": {
-            "max_depth": { "type": "integer", "minimum": 0, "maximum": 32, "default": 0 },
-            "max_children": { "type": "integer", "minimum": 0, "maximum": 128, "default": 0 },
+            "max_depth": {
+              "default": 0,
+              "type": "integer",
+              "maximum": 32,
+              "allOf": [{ "$ref": "#/definitions/__schema5" }]
+            },
+            "max_children": {
+              "default": 0,
+              "type": "integer",
+              "maximum": 128,
+              "allOf": [{ "$ref": "#/definitions/__schema5" }]
+            },
             "roles": {
+              "default": {},
               "type": "object",
-              "additionalProperties": {
-                "type": "object",
-                "properties": {
-                  "provider": {
-                    "$ref": "#/definitions/profile/properties/dsh/properties/provider"
-                  },
-                  "model": { "$ref": "#/definitions/profile/properties/dsh/properties/model" },
-                  "reasoning_effort": {
-                    "$ref": "#/definitions/profile/properties/dsh/properties/provider"
-                  },
-                  "max_tokens": { "type": "integer", "exclusiveMinimum": 0, "maximum": 1000000 },
-                  "description": { "type": "string", "minLength": 1, "maxLength": 4096 }
-                },
-                "required": ["provider", "model"],
-                "additionalProperties": false
-              },
-              "propertyNames": {
-                "minLength": 1,
-                "maxLength": 128,
-                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
-              },
-              "default": {}
+              "propertyNames": { "$ref": "#/definitions/__schema1" },
+              "additionalProperties": { "$ref": "#/definitions/__schema6" }
             }
           },
           "additionalProperties": false
@@ -65,14 +48,12 @@
         "workspace": {
           "type": "object",
           "properties": {
-            "mode": { "type": "string", "enum": ["isolated_worktree", "patch_only"] },
+            "mode": { "$ref": "#/definitions/__schema8" },
             "allowed_roots": {
-              "type": "array",
-              "items": {
-                "$ref": "#/definitions/profile/properties/delegation/properties/roles/additionalProperties/properties/description"
-              },
+              "default": [],
               "maxItems": 64,
-              "default": []
+              "type": "array",
+              "items": { "$ref": "#/definitions/__schema7" }
             }
           },
           "required": ["mode"],
@@ -83,50 +64,46 @@
           "properties": {
             "network": { "type": "string", "enum": ["off", "restricted", "full"] },
             "allowed_domains": {
-              "type": "array",
-              "items": {
-                "$ref": "#/definitions/profile/properties/delegation/properties/roles/additionalProperties/properties/description"
-              },
+              "default": [],
               "maxItems": 256,
-              "default": []
+              "type": "array",
+              "items": { "$ref": "#/definitions/__schema7" }
             },
             "denied_paths": {
-              "type": "array",
-              "items": {
-                "$ref": "#/definitions/profile/properties/delegation/properties/roles/additionalProperties/properties/description"
-              },
+              "default": [],
               "maxItems": 256,
-              "default": []
+              "type": "array",
+              "items": { "$ref": "#/definitions/__schema7" }
             },
             "timeout_seconds": {
+              "default": 1800,
               "type": "integer",
-              "exclusiveMinimum": 0,
               "maximum": 86400,
-              "default": 1800
+              "allOf": [{ "$ref": "#/definitions/__schema3" }]
             },
             "max_artifact_bytes": {
+              "default": 10485760,
               "type": "integer",
-              "exclusiveMinimum": 0,
               "maximum": 1073741824,
-              "default": 10485760
+              "allOf": [{ "$ref": "#/definitions/__schema3" }]
             },
             "max_output_bytes": {
+              "default": 10485760,
               "type": "integer",
-              "exclusiveMinimum": 0,
               "maximum": 1073741824,
-              "default": 10485760
+              "allOf": [{ "$ref": "#/definitions/__schema3" }]
             },
             "max_files": {
+              "default": 10000,
               "type": "integer",
-              "exclusiveMinimum": 0,
               "maximum": 100000,
-              "default": 10000
+              "allOf": [{ "$ref": "#/definitions/__schema3" }]
             },
             "disk_quota_bytes": {
+              "default": 1073741824,
               "type": "integer",
-              "exclusiveMinimum": 0,
               "maximum": 1099511627776,
-              "default": 1073741824
+              "allOf": [{ "$ref": "#/definitions/__schema3" }]
             }
           },
           "required": ["network"],
@@ -139,10 +116,10 @@
             "supports_cancel": { "type": "boolean" },
             "supports_subagents": { "type": "boolean" },
             "supported_workspace_modes": {
-              "type": "array",
-              "items": { "$ref": "#/definitions/profile/properties/workspace/properties/mode" },
               "minItems": 1,
-              "maxItems": 2
+              "maxItems": 2,
+              "type": "array",
+              "items": { "$ref": "#/definitions/__schema8" }
             }
           },
           "required": [
@@ -155,33 +132,11 @@
         },
         "metadata": {
           "type": "object",
-          "additionalProperties": {
-            "anyOf": [
-              {
-                "anyOf": [
-                  { "type": "string" },
-                  { "type": "number" },
-                  { "type": "boolean" },
-                  { "type": "null" }
-                ]
-              },
-              {
-                "type": "array",
-                "items": {
-                  "$ref": "#/definitions/profile/properties/metadata/additionalProperties"
-                }
-              },
-              {
-                "type": "object",
-                "additionalProperties": {
-                  "$ref": "#/definitions/profile/properties/metadata/additionalProperties"
-                }
-              }
-            ]
-          }
+          "propertyNames": { "$ref": "#/definitions/__schema9" },
+          "additionalProperties": { "$ref": "#/definitions/__schema10" }
         },
         "protocol_version": { "type": "string", "const": "bridge.dsh.dev/v1alpha1" },
-        "profile_id": { "$ref": "#/definitions/profile/properties/dsh/properties/provider" }
+        "profile_id": { "$ref": "#/definitions/__schema1" }
       },
       "required": [
         "description",
@@ -193,6 +148,52 @@
         "profile_id"
       ],
       "additionalProperties": false
+    },
+    "__schema0": { "type": "string", "minLength": 1 },
+    "__schema1": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "__schema2": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/+@-]*$"
+    },
+    "__schema3": { "exclusiveMinimum": 0, "allOf": [{ "$ref": "#/definitions/__schema4" }] },
+    "__schema4": { "type": "integer" },
+    "__schema5": { "minimum": 0, "allOf": [{ "$ref": "#/definitions/__schema4" }] },
+    "__schema6": {
+      "type": "object",
+      "properties": {
+        "provider": { "$ref": "#/definitions/__schema1" },
+        "model": { "$ref": "#/definitions/__schema2" },
+        "reasoning_effort": { "allOf": [{ "$ref": "#/definitions/__schema1" }] },
+        "max_tokens": {
+          "type": "integer",
+          "maximum": 1000000,
+          "allOf": [{ "$ref": "#/definitions/__schema3" }]
+        },
+        "description": { "allOf": [{ "$ref": "#/definitions/__schema7" }] }
+      },
+      "required": ["provider", "model"],
+      "additionalProperties": false
+    },
+    "__schema7": { "maxLength": 4096, "allOf": [{ "$ref": "#/definitions/__schema0" }] },
+    "__schema8": { "type": "string", "enum": ["isolated_worktree", "patch_only"] },
+    "__schema9": { "type": "string" },
+    "__schema10": {
+      "anyOf": [
+        { "type": ["string", "number", "boolean", "null"] },
+        { "type": "array", "items": { "$ref": "#/definitions/__schema10" } },
+        {
+          "type": "object",
+          "propertyNames": { "type": "string" },
+          "additionalProperties": { "$ref": "#/definitions/__schema10" }
+        }
+      ]
     }
   },
   "$schema": "http://json-schema.org/draft-07/schema#"

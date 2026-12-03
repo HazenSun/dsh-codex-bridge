@@ -4,13 +4,8 @@
     "task": {
       "type": "object",
       "properties": {
-        "protocol_version": { "type": "string", "const": "bridge.dsh.dev/v1alpha1" },
-        "task_id": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
-        },
+        "protocol_version": { "$ref": "#/definitions/__schema0" },
+        "task_id": { "$ref": "#/definitions/__schema1" },
         "trace_id": {
           "type": "string",
           "minLength": 1,
@@ -23,15 +18,15 @@
           "maxLength": 64,
           "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
         },
-        "delegation_depth": { "type": "integer", "minimum": 0, "maximum": 32 },
-        "project_id": { "$ref": "#/definitions/task/properties/task_id" },
-        "workspace_id": { "$ref": "#/definitions/task/properties/task_id" },
-        "profile_id": { "$ref": "#/definitions/task/properties/task_id" },
-        "objective": { "type": "string", "minLength": 1, "maxLength": 100000 },
+        "delegation_depth": { "maximum": 32, "allOf": [{ "$ref": "#/definitions/__schema2" }] },
+        "project_id": { "$ref": "#/definitions/__schema1" },
+        "workspace_id": { "$ref": "#/definitions/__schema1" },
+        "profile_id": { "$ref": "#/definitions/__schema1" },
+        "objective": { "$ref": "#/definitions/__schema3" },
         "acceptance_criteria": {
+          "maxItems": 128,
           "type": "array",
-          "items": { "$ref": "#/definitions/task/properties/objective" },
-          "maxItems": 128
+          "items": { "$ref": "#/definitions/__schema3" }
         },
         "status": {
           "type": "string",
@@ -51,17 +46,17 @@
             "failed"
           ]
         },
-        "run_id": { "$ref": "#/definitions/task/properties/task_id" },
-        "created_at": { "type": "string", "format": "date-time" },
-        "updated_at": { "$ref": "#/definitions/task/properties/created_at" },
-        "started_at": { "$ref": "#/definitions/task/properties/created_at" },
-        "finished_at": { "$ref": "#/definitions/task/properties/created_at" },
+        "run_id": { "allOf": [{ "$ref": "#/definitions/__schema1" }] },
+        "created_at": { "$ref": "#/definitions/__schema5" },
+        "updated_at": { "$ref": "#/definitions/__schema5" },
+        "started_at": { "allOf": [{ "$ref": "#/definitions/__schema5" }] },
+        "finished_at": { "allOf": [{ "$ref": "#/definitions/__schema5" }] },
         "progress": {
           "type": "object",
           "properties": {
-            "message": { "type": "string", "minLength": 1, "maxLength": 4096 },
+            "message": { "allOf": [{ "$ref": "#/definitions/__schema6" }] },
             "percent": { "type": "integer", "minimum": 0, "maximum": 100 },
-            "updated_at": { "$ref": "#/definitions/task/properties/created_at" }
+            "updated_at": { "$ref": "#/definitions/__schema5" }
           },
           "required": ["updated_at"],
           "additionalProperties": false
@@ -69,30 +64,21 @@
         "delegation": {
           "type": "object",
           "properties": {
-            "strategy": {
-              "type": "string",
-              "enum": ["auto", "single", "multi"],
-              "default": "auto"
-            },
-            "reason": { "$ref": "#/definitions/task/properties/progress/properties/message" },
-            "roles": {
-              "type": "array",
-              "items": { "$ref": "#/definitions/task/properties/task_id" },
-              "maxItems": 32,
-              "default": []
-            }
+            "strategy": { "default": "auto", "allOf": [{ "$ref": "#/definitions/__schema7" }] },
+            "reason": { "allOf": [{ "$ref": "#/definitions/__schema6" }] },
+            "roles": { "default": [], "allOf": [{ "$ref": "#/definitions/__schema8" }] }
           },
           "additionalProperties": false
         },
         "delegation_decision": {
           "type": "object",
           "properties": {
-            "strategy": { "$ref": "#/definitions/task/properties/delegation/properties/strategy" },
-            "resolved_strategy": { "type": "string", "enum": ["single", "multi"] },
-            "reason": { "$ref": "#/definitions/task/properties/objective" },
-            "roles": { "$ref": "#/definitions/task/properties/delegation/properties/roles" },
-            "decided_by": { "type": "string", "enum": ["codex", "bridge", "dsh"] },
-            "decided_at": { "$ref": "#/definitions/task/properties/created_at" }
+            "strategy": { "$ref": "#/definitions/__schema7" },
+            "resolved_strategy": { "$ref": "#/definitions/__schema9" },
+            "reason": { "$ref": "#/definitions/__schema3" },
+            "roles": { "$ref": "#/definitions/__schema8" },
+            "decided_by": { "$ref": "#/definitions/__schema10" },
+            "decided_at": { "$ref": "#/definitions/__schema5" }
           },
           "required": [
             "strategy",
@@ -107,37 +93,15 @@
         "delegation_evidence": {
           "type": "object",
           "properties": {
-            "children_requested": { "type": "integer", "minimum": 0, "maximum": 128 },
-            "children_completed": { "type": "integer", "minimum": 0, "maximum": 128 },
-            "children_failed": { "type": "integer", "minimum": 0, "maximum": 128, "default": 0 },
-            "child_task_ids": {
-              "type": "array",
-              "items": { "$ref": "#/definitions/task/properties/task_id" },
-              "maxItems": 128,
-              "default": []
-            },
-            "roles": {
-              "$ref": "#/definitions/task/properties/delegation/properties/roles",
-              "default": []
-            },
-            "observed": {
-              "type": "object",
-              "properties": {
-                "subagent_calls": { "type": "integer", "minimum": 0, "maximum": 128 },
-                "tool_names": {
-                  "type": "array",
-                  "items": { "$ref": "#/definitions/task/properties/progress/properties/message" },
-                  "maxItems": 256
-                }
-              },
-              "required": ["subagent_calls", "tool_names"],
-              "additionalProperties": false
-            },
-            "source": {
-              "$ref": "#/definitions/task/properties/delegation_decision/properties/decided_by"
-            },
-            "summary": { "$ref": "#/definitions/task/properties/progress/properties/message" },
-            "recorded_at": { "$ref": "#/definitions/task/properties/created_at" }
+            "children_requested": { "$ref": "#/definitions/__schema11" },
+            "children_completed": { "$ref": "#/definitions/__schema12" },
+            "children_failed": { "$ref": "#/definitions/__schema13" },
+            "child_task_ids": { "$ref": "#/definitions/__schema14" },
+            "roles": { "$ref": "#/definitions/__schema15" },
+            "observed": { "$ref": "#/definitions/__schema16" },
+            "source": { "$ref": "#/definitions/__schema10" },
+            "summary": { "$ref": "#/definitions/__schema17" },
+            "recorded_at": { "$ref": "#/definitions/__schema5" }
           },
           "required": ["children_requested", "children_completed", "source", "recorded_at"],
           "additionalProperties": false
@@ -145,7 +109,7 @@
         "error": {
           "type": "object",
           "properties": {
-            "protocol_version": { "$ref": "#/definitions/task/properties/protocol_version" },
+            "protocol_version": { "$ref": "#/definitions/__schema0" },
             "code": {
               "type": "string",
               "enum": [
@@ -183,30 +147,8 @@
             "retryable": { "type": "boolean" },
             "details": {
               "type": "object",
-              "additionalProperties": {
-                "anyOf": [
-                  {
-                    "anyOf": [
-                      { "type": "string" },
-                      { "type": "number" },
-                      { "type": "boolean" },
-                      { "type": "null" }
-                    ]
-                  },
-                  {
-                    "type": "array",
-                    "items": {
-                      "$ref": "#/definitions/task/properties/error/properties/details/additionalProperties"
-                    }
-                  },
-                  {
-                    "type": "object",
-                    "additionalProperties": {
-                      "$ref": "#/definitions/task/properties/error/properties/details/additionalProperties"
-                    }
-                  }
-                ]
-              }
+              "propertyNames": { "type": "string" },
+              "additionalProperties": { "$ref": "#/definitions/__schema18" }
             }
           },
           "required": ["protocol_version", "code", "message", "retryable"],
@@ -214,9 +156,8 @@
         },
         "metadata": {
           "type": "object",
-          "additionalProperties": {
-            "$ref": "#/definitions/task/properties/error/properties/details/additionalProperties"
-          }
+          "propertyNames": { "$ref": "#/definitions/__schema19" },
+          "additionalProperties": { "$ref": "#/definitions/__schema18" }
         }
       },
       "required": [
@@ -235,7 +176,67 @@
         "updated_at"
       ],
       "additionalProperties": false
-    }
+    },
+    "__schema0": { "type": "string", "const": "bridge.dsh.dev/v1alpha1" },
+    "__schema1": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "__schema2": { "type": "integer", "minimum": 0 },
+    "__schema3": { "maxLength": 100000, "allOf": [{ "$ref": "#/definitions/__schema4" }] },
+    "__schema4": { "type": "string", "minLength": 1 },
+    "__schema5": { "type": "string", "format": "date-time" },
+    "__schema6": { "maxLength": 4096, "allOf": [{ "$ref": "#/definitions/__schema4" }] },
+    "__schema7": { "type": "string", "enum": ["auto", "single", "multi"] },
+    "__schema8": {
+      "maxItems": 32,
+      "type": "array",
+      "items": { "$ref": "#/definitions/__schema1" }
+    },
+    "__schema9": { "type": "string", "enum": ["single", "multi"] },
+    "__schema10": { "type": "string", "enum": ["codex", "bridge", "dsh"] },
+    "__schema11": { "maximum": 128, "allOf": [{ "$ref": "#/definitions/__schema2" }] },
+    "__schema12": { "maximum": 128, "allOf": [{ "$ref": "#/definitions/__schema2" }] },
+    "__schema13": {
+      "default": 0,
+      "maximum": 128,
+      "allOf": [{ "$ref": "#/definitions/__schema2" }]
+    },
+    "__schema14": {
+      "default": [],
+      "maxItems": 128,
+      "type": "array",
+      "items": { "$ref": "#/definitions/__schema1" }
+    },
+    "__schema15": { "default": [], "allOf": [{ "$ref": "#/definitions/__schema8" }] },
+    "__schema16": {
+      "type": "object",
+      "properties": {
+        "subagent_calls": { "maximum": 128, "allOf": [{ "$ref": "#/definitions/__schema2" }] },
+        "tool_names": {
+          "maxItems": 256,
+          "type": "array",
+          "items": { "$ref": "#/definitions/__schema6" }
+        }
+      },
+      "required": ["subagent_calls", "tool_names"],
+      "additionalProperties": false
+    },
+    "__schema17": { "allOf": [{ "$ref": "#/definitions/__schema6" }] },
+    "__schema18": {
+      "anyOf": [
+        { "type": ["string", "number", "boolean", "null"] },
+        { "type": "array", "items": { "$ref": "#/definitions/__schema18" } },
+        {
+          "type": "object",
+          "propertyNames": { "type": "string" },
+          "additionalProperties": { "$ref": "#/definitions/__schema18" }
+        }
+      ]
+    },
+    "__schema19": { "type": "string" }
   },
   "$schema": "http://json-schema.org/draft-07/schema#"
 }

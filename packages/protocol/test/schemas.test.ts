@@ -5,6 +5,8 @@ import {
   DelegationDecisionSchema,
   DelegationEvidenceSchema,
   DelegationStrategy,
+  IsoTimestampSchema,
+  NonNegativeIntSchema,
   PROTOCOL_VERSION,
   ProfileConfigDocumentSchema,
   ProfileSchema,
@@ -54,6 +56,15 @@ const profile = {
 };
 
 describe('wire schemas', () => {
+  it('reads existing v1alpha1 timestamp and integer fields', () => {
+    for (const timestamp of ['2024-02-29T12:34+0830', '2024-02-29T12:34:56.789Z']) {
+      expect(IsoTimestampSchema.parse(timestamp)).toBe(timestamp);
+    }
+    expect(IsoTimestampSchema.safeParse('2023-02-29T12:34Z').success).toBe(false);
+    expect(NonNegativeIntSchema.parse(2 ** 53)).toBe(2 ** 53);
+    expect(NonNegativeIntSchema.safeParse(0.5).success).toBe(false);
+  });
+
   it('parses a resolved profile without exposing credentials', () => {
     expect(ProfileSchema.parse(profile)).toMatchObject({
       profile_id: 'frontend_worker',

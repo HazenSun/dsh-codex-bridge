@@ -4,401 +4,339 @@
     "apply_profile_changeInput": {
       "type": "object",
       "properties": {
-        "protocol_version": { "type": "string", "const": "bridge.dsh.dev/v1alpha1" },
+        "protocol_version": { "$ref": "#/definitions/__schema0" },
         "change": {
-          "anyOf": [
-            {
-              "type": "object",
-              "properties": {
-                "operation": { "type": "string", "const": "add" },
-                "profile": {
-                  "type": "object",
-                  "properties": {
-                    "description": { "type": "string", "minLength": 1, "maxLength": 100000 },
-                    "dsh": {
-                      "type": "object",
-                      "properties": {
-                        "provider": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 128,
-                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
-                        },
-                        "model": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 256,
-                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/+@-]*$"
-                        },
-                        "reasoning_effort": {
-                          "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/dsh/properties/provider"
-                        },
-                        "agent_preset": {
-                          "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/dsh/properties/provider"
-                        },
-                        "max_tokens": {
-                          "type": "integer",
-                          "exclusiveMinimum": 0,
-                          "maximum": 1000000
-                        }
-                      },
-                      "required": ["provider", "model", "agent_preset", "max_tokens"],
-                      "additionalProperties": false
-                    },
-                    "delegation": {
-                      "type": "object",
-                      "properties": {
-                        "max_depth": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 32,
-                          "default": 0
-                        },
-                        "max_children": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 128,
-                          "default": 0
-                        },
-                        "roles": {
-                          "type": "object",
-                          "additionalProperties": {
-                            "type": "object",
-                            "properties": {
-                              "provider": {
-                                "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/dsh/properties/provider"
-                              },
-                              "model": {
-                                "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/dsh/properties/model"
-                              },
-                              "reasoning_effort": {
-                                "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/dsh/properties/provider"
-                              },
-                              "max_tokens": {
-                                "type": "integer",
-                                "exclusiveMinimum": 0,
-                                "maximum": 1000000
-                              },
-                              "description": { "type": "string", "minLength": 1, "maxLength": 4096 }
-                            },
-                            "required": ["provider", "model"],
-                            "additionalProperties": false
-                          },
-                          "propertyNames": {
-                            "minLength": 1,
-                            "maxLength": 128,
-                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
-                          },
-                          "default": {}
-                        }
-                      },
-                      "additionalProperties": false
-                    },
-                    "workspace": {
-                      "type": "object",
-                      "properties": {
-                        "mode": { "type": "string", "enum": ["isolated_worktree", "patch_only"] },
-                        "allowed_roots": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/delegation/properties/roles/additionalProperties/properties/description"
-                          },
-                          "maxItems": 64,
-                          "default": []
-                        }
-                      },
-                      "required": ["mode"],
-                      "additionalProperties": false
-                    },
-                    "policy": {
-                      "type": "object",
-                      "properties": {
-                        "network": { "type": "string", "enum": ["off", "restricted", "full"] },
-                        "allowed_domains": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/delegation/properties/roles/additionalProperties/properties/description"
-                          },
-                          "maxItems": 256,
-                          "default": []
-                        },
-                        "denied_paths": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/delegation/properties/roles/additionalProperties/properties/description"
-                          },
-                          "maxItems": 256,
-                          "default": []
-                        },
-                        "timeout_seconds": {
-                          "type": "integer",
-                          "exclusiveMinimum": 0,
-                          "maximum": 86400,
-                          "default": 1800
-                        },
-                        "max_artifact_bytes": {
-                          "type": "integer",
-                          "exclusiveMinimum": 0,
-                          "maximum": 1073741824,
-                          "default": 10485760
-                        },
-                        "max_output_bytes": {
-                          "type": "integer",
-                          "exclusiveMinimum": 0,
-                          "maximum": 1073741824,
-                          "default": 10485760
-                        },
-                        "max_files": {
-                          "type": "integer",
-                          "exclusiveMinimum": 0,
-                          "maximum": 100000,
-                          "default": 10000
-                        },
-                        "disk_quota_bytes": {
-                          "type": "integer",
-                          "exclusiveMinimum": 0,
-                          "maximum": 1099511627776,
-                          "default": 1073741824
-                        }
-                      },
-                      "required": ["network"],
-                      "additionalProperties": false
-                    },
-                    "capabilities": {
-                      "type": "object",
-                      "properties": {
-                        "supports_followup": { "type": "boolean" },
-                        "supports_cancel": { "type": "boolean" },
-                        "supports_subagents": { "type": "boolean" },
-                        "supported_workspace_modes": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/workspace/properties/mode"
-                          },
-                          "minItems": 1,
-                          "maxItems": 2
-                        }
-                      },
-                      "required": [
-                        "supports_followup",
-                        "supports_cancel",
-                        "supports_subagents",
-                        "supported_workspace_modes"
-                      ],
-                      "additionalProperties": false
-                    },
-                    "metadata": {
-                      "type": "object",
-                      "additionalProperties": {
-                        "anyOf": [
-                          {
-                            "anyOf": [
-                              { "type": "string" },
-                              { "type": "number" },
-                              { "type": "boolean" },
-                              { "type": "null" }
-                            ]
-                          },
-                          {
-                            "type": "array",
-                            "items": {
-                              "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/metadata/additionalProperties"
-                            }
-                          },
-                          {
-                            "type": "object",
-                            "additionalProperties": {
-                              "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/metadata/additionalProperties"
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "protocol_version": {
-                      "$ref": "#/definitions/apply_profile_changeInput/properties/protocol_version"
-                    },
-                    "profile_id": {
-                      "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/dsh/properties/provider"
-                    }
-                  },
-                  "required": [
-                    "description",
-                    "dsh",
-                    "delegation",
-                    "workspace",
-                    "policy",
-                    "protocol_version",
-                    "profile_id"
-                  ],
-                  "additionalProperties": false
-                },
-                "set_default_for": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/dsh/properties/provider"
-                  },
-                  "maxItems": 256
-                }
-              },
-              "required": ["operation", "profile"],
-              "additionalProperties": false
-            },
-            {
-              "type": "object",
-              "properties": {
-                "operation": { "type": "string", "const": "update" },
-                "profile_id": {
-                  "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/dsh/properties/provider"
-                },
-                "profile": {
-                  "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile"
-                },
-                "changes": {
-                  "type": "object",
-                  "properties": {
-                    "description": {
-                      "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/description"
-                    },
-                    "dsh": {
-                      "type": "object",
-                      "properties": {
-                        "provider": {
-                          "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/dsh/properties/provider"
-                        },
-                        "model": {
-                          "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/dsh/properties/model"
-                        },
-                        "reasoning_effort": {
-                          "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/dsh/properties/reasoning_effort"
-                        },
-                        "agent_preset": {
-                          "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/dsh/properties/provider"
-                        },
-                        "max_tokens": {
-                          "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/dsh/properties/max_tokens"
-                        }
-                      },
-                      "additionalProperties": false
-                    },
-                    "delegation": {
-                      "type": "object",
-                      "properties": {
-                        "max_depth": {
-                          "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/delegation/properties/max_depth"
-                        },
-                        "max_children": {
-                          "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/delegation/properties/max_children"
-                        },
-                        "roles": {
-                          "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/delegation/properties/roles"
-                        }
-                      },
-                      "additionalProperties": false
-                    },
-                    "workspace": {
-                      "type": "object",
-                      "properties": {
-                        "mode": {
-                          "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/workspace/properties/mode"
-                        },
-                        "allowed_roots": {
-                          "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/workspace/properties/allowed_roots"
-                        }
-                      },
-                      "additionalProperties": false
-                    },
-                    "policy": {
-                      "type": "object",
-                      "properties": {
-                        "network": {
-                          "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/policy/properties/network"
-                        },
-                        "allowed_domains": {
-                          "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/policy/properties/allowed_domains"
-                        },
-                        "denied_paths": {
-                          "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/policy/properties/denied_paths"
-                        },
-                        "timeout_seconds": {
-                          "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/policy/properties/timeout_seconds"
-                        },
-                        "max_artifact_bytes": {
-                          "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/policy/properties/max_artifact_bytes"
-                        },
-                        "max_output_bytes": {
-                          "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/policy/properties/max_output_bytes"
-                        },
-                        "max_files": {
-                          "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/policy/properties/max_files"
-                        },
-                        "disk_quota_bytes": {
-                          "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/policy/properties/disk_quota_bytes"
-                        }
-                      },
-                      "additionalProperties": false
-                    },
-                    "capabilities": {
-                      "type": "object",
-                      "properties": {
-                        "supports_followup": {
-                          "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/capabilities/properties/supports_followup"
-                        },
-                        "supports_cancel": {
-                          "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/capabilities/properties/supports_cancel"
-                        },
-                        "supports_subagents": {
-                          "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/capabilities/properties/supports_subagents"
-                        },
-                        "supported_workspace_modes": {
-                          "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/capabilities/properties/supported_workspace_modes"
-                        }
-                      },
-                      "additionalProperties": false
-                    },
-                    "metadata": {
-                      "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/metadata"
-                    }
-                  },
-                  "additionalProperties": false
-                },
-                "clear_reasoning_effort": { "type": "boolean" }
-              },
-              "required": ["operation", "profile_id"],
-              "additionalProperties": false
-            },
-            {
-              "type": "object",
-              "properties": {
-                "operation": { "type": "string", "const": "remove" },
-                "profile_id": {
-                  "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/dsh/properties/provider"
-                },
-                "replacement_default_profile_id": {
-                  "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/dsh/properties/provider"
-                }
-              },
-              "required": ["operation", "profile_id"],
-              "additionalProperties": false
-            },
-            {
-              "type": "object",
-              "properties": {
-                "operation": { "type": "string", "const": "set_default" },
-                "project_id": {
-                  "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/dsh/properties/provider"
-                },
-                "profile_id": {
-                  "$ref": "#/definitions/apply_profile_changeInput/properties/change/anyOf/0/properties/profile/properties/dsh/properties/provider"
-                }
-              },
-              "required": ["operation", "project_id", "profile_id"],
-              "additionalProperties": false
-            }
+          "oneOf": [
+            { "$ref": "#/definitions/__schema1" },
+            { "$ref": "#/definitions/__schema34" },
+            { "$ref": "#/definitions/__schema35" },
+            { "$ref": "#/definitions/__schema36" }
           ]
         },
         "expected_revision": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
       },
       "required": ["protocol_version", "change", "expected_revision"],
+      "additionalProperties": false
+    },
+    "__schema0": { "type": "string", "const": "bridge.dsh.dev/v1alpha1" },
+    "__schema1": {
+      "type": "object",
+      "properties": {
+        "operation": { "type": "string", "const": "add" },
+        "profile": { "$ref": "#/definitions/__schema2" },
+        "set_default_for": {
+          "maxItems": 256,
+          "type": "array",
+          "items": { "$ref": "#/definitions/__schema5" }
+        }
+      },
+      "required": ["operation", "profile"],
+      "additionalProperties": false
+    },
+    "__schema2": {
+      "type": "object",
+      "properties": {
+        "description": { "$ref": "#/definitions/__schema3" },
+        "dsh": {
+          "type": "object",
+          "properties": {
+            "provider": { "$ref": "#/definitions/__schema5" },
+            "model": { "$ref": "#/definitions/__schema6" },
+            "reasoning_effort": { "$ref": "#/definitions/__schema7" },
+            "agent_preset": { "$ref": "#/definitions/__schema5" },
+            "max_tokens": { "$ref": "#/definitions/__schema8" }
+          },
+          "required": ["provider", "model", "agent_preset", "max_tokens"],
+          "additionalProperties": false
+        },
+        "delegation": {
+          "type": "object",
+          "properties": {
+            "max_depth": { "default": 0, "allOf": [{ "$ref": "#/definitions/__schema11" }] },
+            "max_children": { "default": 0, "allOf": [{ "$ref": "#/definitions/__schema13" }] },
+            "roles": { "default": {}, "allOf": [{ "$ref": "#/definitions/__schema14" }] }
+          },
+          "additionalProperties": false
+        },
+        "workspace": {
+          "type": "object",
+          "properties": {
+            "mode": { "$ref": "#/definitions/__schema17" },
+            "allowed_roots": { "default": [], "allOf": [{ "$ref": "#/definitions/__schema18" }] }
+          },
+          "required": ["mode"],
+          "additionalProperties": false
+        },
+        "policy": {
+          "type": "object",
+          "properties": {
+            "network": { "$ref": "#/definitions/__schema19" },
+            "allowed_domains": { "default": [], "allOf": [{ "$ref": "#/definitions/__schema20" }] },
+            "denied_paths": { "default": [], "allOf": [{ "$ref": "#/definitions/__schema21" }] },
+            "timeout_seconds": {
+              "default": 1800,
+              "allOf": [{ "$ref": "#/definitions/__schema22" }]
+            },
+            "max_artifact_bytes": {
+              "default": 10485760,
+              "allOf": [{ "$ref": "#/definitions/__schema23" }]
+            },
+            "max_output_bytes": {
+              "default": 10485760,
+              "allOf": [{ "$ref": "#/definitions/__schema24" }]
+            },
+            "max_files": { "default": 10000, "allOf": [{ "$ref": "#/definitions/__schema25" }] },
+            "disk_quota_bytes": {
+              "default": 1073741824,
+              "allOf": [{ "$ref": "#/definitions/__schema26" }]
+            }
+          },
+          "required": ["network"],
+          "additionalProperties": false
+        },
+        "capabilities": {
+          "type": "object",
+          "properties": {
+            "supports_followup": { "$ref": "#/definitions/__schema27" },
+            "supports_cancel": { "$ref": "#/definitions/__schema28" },
+            "supports_subagents": { "$ref": "#/definitions/__schema29" },
+            "supported_workspace_modes": { "$ref": "#/definitions/__schema30" }
+          },
+          "required": [
+            "supports_followup",
+            "supports_cancel",
+            "supports_subagents",
+            "supported_workspace_modes"
+          ],
+          "additionalProperties": false
+        },
+        "metadata": { "allOf": [{ "$ref": "#/definitions/__schema31" }] },
+        "protocol_version": { "$ref": "#/definitions/__schema0" },
+        "profile_id": { "$ref": "#/definitions/__schema5" }
+      },
+      "required": [
+        "description",
+        "dsh",
+        "delegation",
+        "workspace",
+        "policy",
+        "protocol_version",
+        "profile_id"
+      ],
+      "additionalProperties": false
+    },
+    "__schema3": { "maxLength": 100000, "allOf": [{ "$ref": "#/definitions/__schema4" }] },
+    "__schema4": { "type": "string", "minLength": 1 },
+    "__schema5": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "__schema6": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/+@-]*$"
+    },
+    "__schema7": { "allOf": [{ "$ref": "#/definitions/__schema5" }] },
+    "__schema8": {
+      "type": "integer",
+      "maximum": 1000000,
+      "allOf": [{ "$ref": "#/definitions/__schema9" }]
+    },
+    "__schema9": { "exclusiveMinimum": 0, "allOf": [{ "$ref": "#/definitions/__schema10" }] },
+    "__schema10": { "type": "integer" },
+    "__schema11": {
+      "type": "integer",
+      "maximum": 32,
+      "allOf": [{ "$ref": "#/definitions/__schema12" }]
+    },
+    "__schema12": { "minimum": 0, "allOf": [{ "$ref": "#/definitions/__schema10" }] },
+    "__schema13": {
+      "type": "integer",
+      "maximum": 128,
+      "allOf": [{ "$ref": "#/definitions/__schema12" }]
+    },
+    "__schema14": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/definitions/__schema5" },
+      "additionalProperties": { "$ref": "#/definitions/__schema15" }
+    },
+    "__schema15": {
+      "type": "object",
+      "properties": {
+        "provider": { "$ref": "#/definitions/__schema5" },
+        "model": { "$ref": "#/definitions/__schema6" },
+        "reasoning_effort": { "allOf": [{ "$ref": "#/definitions/__schema5" }] },
+        "max_tokens": {
+          "type": "integer",
+          "maximum": 1000000,
+          "allOf": [{ "$ref": "#/definitions/__schema9" }]
+        },
+        "description": { "allOf": [{ "$ref": "#/definitions/__schema16" }] }
+      },
+      "required": ["provider", "model"],
+      "additionalProperties": false
+    },
+    "__schema16": { "maxLength": 4096, "allOf": [{ "$ref": "#/definitions/__schema4" }] },
+    "__schema17": { "type": "string", "enum": ["isolated_worktree", "patch_only"] },
+    "__schema18": {
+      "maxItems": 64,
+      "type": "array",
+      "items": { "$ref": "#/definitions/__schema16" }
+    },
+    "__schema19": { "type": "string", "enum": ["off", "restricted", "full"] },
+    "__schema20": {
+      "maxItems": 256,
+      "type": "array",
+      "items": { "$ref": "#/definitions/__schema16" }
+    },
+    "__schema21": {
+      "maxItems": 256,
+      "type": "array",
+      "items": { "$ref": "#/definitions/__schema16" }
+    },
+    "__schema22": {
+      "type": "integer",
+      "maximum": 86400,
+      "allOf": [{ "$ref": "#/definitions/__schema9" }]
+    },
+    "__schema23": {
+      "type": "integer",
+      "maximum": 1073741824,
+      "allOf": [{ "$ref": "#/definitions/__schema9" }]
+    },
+    "__schema24": {
+      "type": "integer",
+      "maximum": 1073741824,
+      "allOf": [{ "$ref": "#/definitions/__schema9" }]
+    },
+    "__schema25": {
+      "type": "integer",
+      "maximum": 100000,
+      "allOf": [{ "$ref": "#/definitions/__schema9" }]
+    },
+    "__schema26": {
+      "type": "integer",
+      "maximum": 1099511627776,
+      "allOf": [{ "$ref": "#/definitions/__schema9" }]
+    },
+    "__schema27": { "type": "boolean" },
+    "__schema28": { "type": "boolean" },
+    "__schema29": { "type": "boolean" },
+    "__schema30": {
+      "minItems": 1,
+      "maxItems": 2,
+      "type": "array",
+      "items": { "$ref": "#/definitions/__schema17" }
+    },
+    "__schema31": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/definitions/__schema32" },
+      "additionalProperties": { "$ref": "#/definitions/__schema33" }
+    },
+    "__schema32": { "type": "string" },
+    "__schema33": {
+      "anyOf": [
+        { "type": ["string", "number", "boolean", "null"] },
+        { "type": "array", "items": { "$ref": "#/definitions/__schema33" } },
+        {
+          "type": "object",
+          "propertyNames": { "type": "string" },
+          "additionalProperties": { "$ref": "#/definitions/__schema33" }
+        }
+      ]
+    },
+    "__schema34": {
+      "type": "object",
+      "properties": {
+        "operation": { "type": "string", "const": "update" },
+        "profile_id": { "$ref": "#/definitions/__schema5" },
+        "profile": { "allOf": [{ "$ref": "#/definitions/__schema2" }] },
+        "changes": {
+          "type": "object",
+          "properties": {
+            "description": { "allOf": [{ "$ref": "#/definitions/__schema3" }] },
+            "dsh": {
+              "type": "object",
+              "properties": {
+                "provider": { "allOf": [{ "$ref": "#/definitions/__schema5" }] },
+                "model": { "allOf": [{ "$ref": "#/definitions/__schema6" }] },
+                "reasoning_effort": { "allOf": [{ "$ref": "#/definitions/__schema7" }] },
+                "agent_preset": { "allOf": [{ "$ref": "#/definitions/__schema5" }] },
+                "max_tokens": { "allOf": [{ "$ref": "#/definitions/__schema8" }] }
+              },
+              "additionalProperties": false
+            },
+            "delegation": {
+              "type": "object",
+              "properties": {
+                "max_depth": { "allOf": [{ "$ref": "#/definitions/__schema11" }] },
+                "max_children": { "allOf": [{ "$ref": "#/definitions/__schema13" }] },
+                "roles": { "allOf": [{ "$ref": "#/definitions/__schema14" }] }
+              },
+              "additionalProperties": false
+            },
+            "workspace": {
+              "type": "object",
+              "properties": {
+                "mode": { "allOf": [{ "$ref": "#/definitions/__schema17" }] },
+                "allowed_roots": { "allOf": [{ "$ref": "#/definitions/__schema18" }] }
+              },
+              "additionalProperties": false
+            },
+            "policy": {
+              "type": "object",
+              "properties": {
+                "network": { "allOf": [{ "$ref": "#/definitions/__schema19" }] },
+                "allowed_domains": { "allOf": [{ "$ref": "#/definitions/__schema20" }] },
+                "denied_paths": { "allOf": [{ "$ref": "#/definitions/__schema21" }] },
+                "timeout_seconds": { "allOf": [{ "$ref": "#/definitions/__schema22" }] },
+                "max_artifact_bytes": { "allOf": [{ "$ref": "#/definitions/__schema23" }] },
+                "max_output_bytes": { "allOf": [{ "$ref": "#/definitions/__schema24" }] },
+                "max_files": { "allOf": [{ "$ref": "#/definitions/__schema25" }] },
+                "disk_quota_bytes": { "allOf": [{ "$ref": "#/definitions/__schema26" }] }
+              },
+              "additionalProperties": false
+            },
+            "capabilities": {
+              "type": "object",
+              "properties": {
+                "supports_followup": { "allOf": [{ "$ref": "#/definitions/__schema27" }] },
+                "supports_cancel": { "allOf": [{ "$ref": "#/definitions/__schema28" }] },
+                "supports_subagents": { "allOf": [{ "$ref": "#/definitions/__schema29" }] },
+                "supported_workspace_modes": { "allOf": [{ "$ref": "#/definitions/__schema30" }] }
+              },
+              "additionalProperties": false
+            },
+            "metadata": { "allOf": [{ "$ref": "#/definitions/__schema31" }] }
+          },
+          "additionalProperties": false
+        },
+        "clear_reasoning_effort": { "type": "boolean" }
+      },
+      "required": ["operation", "profile_id"],
+      "additionalProperties": false
+    },
+    "__schema35": {
+      "type": "object",
+      "properties": {
+        "operation": { "type": "string", "const": "remove" },
+        "profile_id": { "$ref": "#/definitions/__schema5" },
+        "replacement_default_profile_id": { "allOf": [{ "$ref": "#/definitions/__schema5" }] }
+      },
+      "required": ["operation", "profile_id"],
+      "additionalProperties": false
+    },
+    "__schema36": {
+      "type": "object",
+      "properties": {
+        "operation": { "type": "string", "const": "set_default" },
+        "project_id": { "$ref": "#/definitions/__schema5" },
+        "profile_id": { "$ref": "#/definitions/__schema5" }
+      },
+      "required": ["operation", "project_id", "profile_id"],
       "additionalProperties": false
     }
   },

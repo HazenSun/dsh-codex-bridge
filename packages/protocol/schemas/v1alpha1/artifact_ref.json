@@ -4,13 +4,8 @@
     "artifact_ref": {
       "type": "object",
       "properties": {
-        "artifact_id": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
-        },
-        "task_id": { "$ref": "#/definitions/artifact_ref/properties/artifact_id" },
+        "artifact_id": { "$ref": "#/definitions/__schema0" },
+        "task_id": { "$ref": "#/definitions/__schema0" },
         "kind": {
           "type": "string",
           "enum": [
@@ -50,6 +45,12 @@
         "created_at"
       ],
       "additionalProperties": false
+    },
+    "__schema0": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
     }
   },
   "$schema": "http://json-schema.org/draft-07/schema#"

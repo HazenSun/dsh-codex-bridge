@@ -6,14 +6,15 @@
       "properties": {
         "subagent_calls": { "type": "integer", "minimum": 0, "maximum": 128 },
         "tool_names": {
+          "maxItems": 256,
           "type": "array",
-          "items": { "type": "string", "minLength": 1, "maxLength": 4096 },
-          "maxItems": 256
+          "items": { "$ref": "#/definitions/__schema0" }
         }
       },
       "required": ["subagent_calls", "tool_names"],
       "additionalProperties": false
-    }
+    },
+    "__schema0": { "type": "string", "minLength": 1, "maxLength": 4096 }
   },
   "$schema": "http://json-schema.org/draft-07/schema#"
 }
