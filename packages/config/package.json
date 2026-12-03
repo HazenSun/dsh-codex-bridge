@@ -29,13 +29,13 @@
   },
   "dependencies": {
     "@dsh-codex-bridge/protocol": "workspace:*",
-    "yaml": "^2.8.1",
+    "yaml": "^2.9.1",
     "zod": "^3.25.76"
   },
   "devDependencies": {
     "@types/node": "^24.3.0",
     "tsup": "^8.5.0",
     "typescript": "^5.9.2",
-    "vitest": "^4.1.11"
+    "vitest": "^5.0.3"
   }
 }
